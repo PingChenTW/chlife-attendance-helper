@@ -1,5 +1,5 @@
 // Public synthetic data only. This mode never connects to the original website.
-export function createPracticeApi() {
+export function createPracticeApi(groupNumber = "6") {
   const values = new Map();
   function weeks() {
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -11,15 +11,20 @@ export function createPracticeApi() {
       return { key: `${year}-W${String(week).padStart(2, '0')}`, year, week, label: offset ? '上週' : '本週', start: start.toISOString().slice(0, 10), end: new Date(start.getTime() + 6 * 86400000).toISOString().slice(0, 10) };
     });
   }
-  const scopes = [{ key: '611', label: '611區', path: '示範大組 / 611區', level: 3 }, { key: '612', label: '612區', path: '示範大組 / 612區', level: 3 }];
+  const scopes = ['11','12'].map(suffix => {
+    const key = groupNumber + suffix, label = key + '區';
+    return {key,label,path:'示範大組 / '+label,level:3};
+  });
   const meetings = [['sunday', '主日'], ['home-out', '家聚會出訪'], ['home-in', '家聚會受訪'], ['group', '排聚會'], ['prayer', '禱告聚會'], ['reading', '生命讀經'], ['gospel', '福音出訪'], ['morning', '晨興']].map(([key, label]) => ({ key, label }));
   const childMeetings = [['children-sunday', '兒童主日'], ['children-group', '兒童排'], ['children-home', '兒童家聚會']].map(([key, label]) => ({ key, label }));
   const recordMeeting = meeting => meeting === 'children-sunday' ? 'sunday' : meeting;
   const names = ['示範陳弟兄', '示範林姊妹', '示範張弟兄', '示範黃姊妹', '示範吳弟兄', '示範劉姊妹', '示範蔡弟兄', '示範王姊妹'];
+  const childNames = ['示範小禾', '示範小安', '示範小晴'];
   function roster(query) {
     return { ...query, snapshot: 'practice', loadedAt: new Date().toISOString(), members: names.map((name, i) => {
       const id = Number(query.scope) * 100 + i, key = `${query.week}:${recordMeeting(query.meeting)}:${id}`;
-      return { id, name, group: scopes.find(s => s.key === query.scope)?.label ?? '示範小區', writable: true, attended: values.has(key) ? values.get(key) : i % 4 === 1 };
+      const displayName = query.audience === 'children' && i % 3 === 0 ? childNames[i / 3] : name;
+      return { id, name: displayName, group: scopes.find(s => s.key === query.scope)?.label ?? '示範小區', writable: true, attended: values.has(key) ? values.get(key) : i % 4 === 1 };
     }).filter((member, i) => query.audience !== 'children' || i % 3 === 0) };
   }
   return async (path, options = {}) => {

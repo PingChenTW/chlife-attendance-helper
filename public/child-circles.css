@@ -1,0 +1,24 @@
+.circles .intro h1 { margin-top: 5px; }
+.circles .selection-card > p { font-size: 20px; line-height: 1.6; }
+.circle-actions, .editor-head, .included-person { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.circle-actions { margin-top: 14px; }
+.circles .roster-heading, .editor-head, .included-person { justify-content: space-between; }
+.circles .roster-heading { margin: 24px 0 14px; overflow-wrap: anywhere; }
+.circles .field-label:first-child { margin-top: 0; }
+.circles select, .child-editor select, #circle-name, #search {
+  display: block; width: 100%; min-height: 54px; padding: 8px 12px; border: 1px solid #859a85;
+  border-radius: 10px; background: white; color: var(--ink); font-size: 20px;
+}
+#notice, #results, #directory-state, #editor-feedback, #new-error { white-space: pre-line; overflow-wrap: anywhere; }
+#results { padding: 16px 18px 16px 36px; background: var(--soft-green); border-radius: 12px; font-size: 18px; line-height: 1.7; }
+.circles .roster-caption { margin: 16px 0 10px; }
+#pending { font-size: 19px; }
+.child-editor { max-width: 560px; max-height: 92dvh; overflow-y: auto; }
+.child-editor h3 { margin: 24px 0 4px; font-size: 20px; }
+.child-editor #editing, .child-editor p { font-size: 17px; line-height: 1.65; margin-top: 10px; }
+.child-editor #include { margin-top: 14px; }
+.included-person { border-top: 1px solid var(--line); padding: 10px 0; font-size: 18px; }
+.included-person span { overflow-wrap: anywhere; }
+.included-person button { min-height: 44px; padding: 6px 12px; font-size: 17px; }
+#new-error { color: #8b3825; }
+@media (max-width: 480px) { .child-editor { padding: 18px; width: calc(100% - 16px); } }

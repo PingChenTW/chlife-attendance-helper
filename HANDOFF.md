@@ -60,7 +60,7 @@
 | 彙總報表快照 | 後端每個來源共用的記憶體快取 | 約 60 秒、最多本週與上週；不是持久報表資料庫 |
 | 工具使用次數 | Upstash Redis 免費資料庫；機密在 Render | 台北日期／入口／固定聚會數值及累計不設應用層過期，已落庫跨重啟保存；無設定時才是三十日記憶體試用，無姓名或歷史補登 |
 | 基數 | Git 的 `baselines.csv` | 啟動時載入，更新後須部署後端 |
-| 離線介面 | Service Worker 公開檔案允許清單 | 本次介面快取版 `attendance-shell-v21`；不是離線點名佇列，不快取任何統計 API |
+| 離線介面 | Service Worker 公開檔案允許清單 | 介面快取版為 `attendance-shell-v22`；不是離線點名佇列，不快取任何統計 API |
 
 ## 檔案與修改入口
 
@@ -84,6 +84,12 @@
 | 全召會完整總表 | [src/church-summary.mjs](src/church-summary.mjs)、[REPORTS.md](REPORTS.md) | 圖片完整欄位、兒童主日分齡、上週比較、同一正式來源的角色彙總 |
 | 基數與報表設定 | [src/baselines.mjs](src/baselines.mjs)、[report-profiles.json](src/report-profiles.json) | 唯一 CSV 驗證、完整總表是否由來源支援 |
 | 建置與發布 | [scripts/build.mjs](scripts/build.mjs)、[pages.yml](.github/workflows/pages.yml) | 產生 `dist/` 與非機密 `config.js`，Actions 發布 Pages |
+
+## 兒童排點名
+
+「點名／兒童排點名／報表／說明」共用原入口的 group 參數。新頁 [child-circles.html](public/child-circles.html) 與 [child-page.js](public/child-page.js) 只使用目前入口的 meta、roster 和 attendance。進入時核對 siteKey，僅接受該大組的第三層小區。查詢及寫入固定使用 children-group 與 children。新增排初始為空，開啟已建排時只讀取成員所屬小區。名單編輯可依小區下拉，亦可在本大組已讀取的小區中搜尋姓名。
+
+[child-circles.js](public/child-circles.js) 在手機依模式、召會與 siteKey 保存各排名稱、識別碼和成員所屬小區／編號。手機建立的排可跨週沿用。刪除排、移除成員只處理手機清單。若同一位兒童在多個排，該週的「兒童排」仍對應原站同一筆出席。每個小區使用自己的名單憑證，分批寫入並逐人核對。逾時後只回讀；已確認的勾選移出待送清單。失去小區權限的人員留待核對且不可寫入。實作與測試入口為 [child-circles.test.mjs](test/child-circles.test.mjs)。
 
 ## 必須維持的業務規則
 

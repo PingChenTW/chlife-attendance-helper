@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#365d50"><title>兒童排點名 · 一起點名</title>
+  <link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./child-circles.css">
+  <script src="./config.js" defer></script><script src="./child-page.js" type="module"></script>
+</head>
+<body>
+  <div class="app-shell circles">
+    <header class="app-header"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✓</span><span>一起點名<small>召會生活 · 點名助手</small></span></a></header>
+    <nav class="page-nav" aria-label="主要功能"><a href="./">點名</a><a href="./child-circles.html" aria-current="page">兒童排點名</a><a href="./reports.html">報表</a><a href="./help.html">說明</a></nav>
+    <main>
+      <div class="intro"><div><p class="eyebrow" id="group-label"></p><h1>兒童排點名</h1></div></div>
+      <p id="demo" class="mode-banner" hidden>練習版 · 使用示範名單</p>
+      <p id="notice" class="notice" role="status">正在連接點名服務…</p>
+      <button type="button" id="restart" class="secondary-button" hidden>重新讀取</button>
+      <section id="book" class="selection-card" hidden aria-label="兒童排">
+        <div id="picker" hidden><label class="field-label" for="circle">我的兒童排</label><select id="circle"></select></div>
+        <p id="first">這支手機還沒有本大組的兒童排。</p>
+        <div class="circle-actions"><button id="new-circle" class="primary-button">新增兒童排</button><button id="delete-circle" class="secondary-button" hidden>刪除這個排</button></div>
+      </section>
+      <section id="roll" class="roster-section" hidden>
+        <label class="field-label" for="week">點名週次</label><select id="week"></select>
+        <div class="roster-heading"><h2 id="title"></h2><button id="refresh" class="icon-button">重新讀取</button></div>
+        <button id="edit" class="add-button">加入名單</button>
+        <p id="summary" class="roster-caption"></p>
+        <div id="rows" class="members"></div>
+        <ul id="results" aria-label="各小區結果" aria-live="polite" hidden></ul>
+      </section>
+    </main>
+    <footer id="dock" class="submit-dock" hidden><div class="dock-inner"><strong id="pending"></strong><button id="send" class="primary-button" disabled>送出點名</button></div></footer>
+  </div>
+  <dialog id="new-dialog" aria-labelledby="new-title"><form id="new-form"><h2 id="new-title">新增兒童排</h2><label class="field-label" for="circle-name">兒童排名稱</label><input id="circle-name" maxlength="48" required placeholder="例如：週六上午排"><p id="new-error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-new">取消</button><button class="primary-button">建立</button></div></form></dialog>
+  <dialog id="editor" class="child-editor" aria-labelledby="editor-title">
+    <div class="editor-head"><h2 id="editor-title">加入名單</h2><button class="secondary-button" id="done">完成</button></div>
+    <p id="editing"></p>
+    <label class="field-label" for="scope">從哪個小區找？</label><select id="scope"></select>
+    <label class="field-label" for="search">搜尋姓名</label><input id="search" type="search" placeholder="可輸入部分姓名" autocomplete="off">
+    <label class="field-label" for="person">或從名單選擇</label><select id="person"></select>
+    <button class="add-button" id="include">加入這位兒童</button>
+    <p id="directory-state" role="status"></p><button class="icon-button" id="retry-directory" hidden>重新讀取名單</button>
+    <p id="editor-feedback" role="status"></p>
+    <h3>已加入的人</h3><div id="included"></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title"><form method="dialog">
+    <h2 id="confirm-title"></h2><p class="confirm-scope" id="confirm-text"></p><div class="dialog-actions"><button value="cancel" class="secondary-button" autofocus>返回</button><button id="accept" value="confirm" class="primary-button"></button></div>
+  </form></dialog>
+</body>
+</html>

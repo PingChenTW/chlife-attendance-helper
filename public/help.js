@@ -11,7 +11,7 @@ if (context.id) {
   subtitle.textContent = `${context.label} · 使用說明`;
   document.querySelector(`.group-entrances a[href="./?group=${context.id}"]`)?.setAttribute('aria-current', 'true');
 } else {
-  for (const link of document.querySelectorAll('.brand,.page-nav a:not([aria-current])')) link.href = '#groups';
+  for (const link of document.querySelectorAll('.brand,.page-nav a:not([aria-current]):not([href="./child-circles.html"])')) link.href = '#groups';
   subtitle.textContent = '簡單四步，完成點名';
 }
 
