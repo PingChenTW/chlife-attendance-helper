@@ -14,3 +14,5 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:650;color:var(--ink);
 .person-total{justify-content:space-between}.person-total span{font-weight:650}
 .person-meetings{display:grid;gap:2px;font-size:.95rem;margin-top:4px}
 .name-list .name small{display:block;margin:4px 0 0;color:var(--quiet)}
+#age-bars .rail{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem}
+#age-bars .rail span{text-align:right}
