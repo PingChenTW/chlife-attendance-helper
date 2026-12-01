@@ -1,5 +1,6 @@
 import {report as data} from './data.js';
-import {people} from './names.js';
+import {people} from './names.js?v=2';
+import {describeChange} from './changes.js';
 
 const el=id=>document.getElementById(id);
 const fmt=(v,d=1)=>Number(v).toFixed(d);
@@ -69,15 +70,25 @@ bars('age-bars',data.age.map(r=>[r[0],[[r[1],'#657892'],[r[2],'#087461']]]),Math
 table('stages',['主日群組','2025','2026'],data.stage.map(r=>[r[0],pct(r[1]),pct(r[2])]));
 for(const v of ['全大組',...data.district.map(r=>r[0])])el('area').add(new Option(v,v));
 for(const v of ['2026 新增','2026 未見','其中標記遷出','明顯增加','明顯減少','穩定持續','聚會別轉變','其餘雙年有出席'])el('kind').add(new Option(v,v));
+function nameCard([,name,,note,differences,percent]){
+ const change=describeChange(differences,percent);
+ const color=n=>n===0?'':tone(n);
+ const meetings=change.meetings.map((label,i)=>'<span class="'+color(differences[i])+'">'+esc(label)+'</span>').join('');
+ return '<li class="name"><div class="person-total"><strong>'+esc(name)+'</strong><span class="'+color(change.total)+'">'+esc(change.summary)+'</span></div><div class="person-meetings">'+meetings+'</div>'+(note?'<small>'+esc(note)+'</small>':'')+'</li>';
+}
 function renderNames(){
  const a=el('area').value,k=el('kind').value;
  el('stable-rule').hidden=k!=='穩定持續';
  const matches=people.filter(([area,,kind,note])=>(a==='全大組'||area===a)&&(k==='其中標記遷出'?note.includes('遷出')&&kind==='2026 未見':k===kind));
- el('list-info').textContent=a+' · '+k+'　'+matches.length+' 筆';
- el('names').innerHTML=data.district.map(([area])=>{const rows=matches.filter(row=>row[0]===area);return rows.length?'<h3>'+esc(area)+'</h3><div class="name-list">'+rows.map(row=>'<span class="name">'+esc(row[1])+(row[3]?'<small>'+esc(row[3])+'</small>':'')+'</span>').join('')+'</div>':''}).join('');
+ el('list-info').textContent=a+' · '+k+'　'+matches.length+' 人｜2026 比 2025（次）';
+ el('names').innerHTML=data.district.map(([area])=>{const rows=matches.filter(row=>row[0]===area);return rows.length?'<h3>'+esc(area)+'</h3><ul class="name-list">'+rows.map(nameCard).join('')+'</ul>':''}).join('');
 }
 function showLinkedRoster(){
- if(location.hash==='#stable'){el('kind').value='穩定持續';el('area').value='全大組';el('stable').open=true}
+ if(location.hash==='#stable'){
+  const kinds=new Map([['increase','明顯增加'],['decrease','明顯減少']]);
+  el('kind').value=kinds.get(new URLSearchParams(location.search).get('kind'))||'穩定持續';
+  el('area').value='全大組';el('stable').open=true;
+ }
  renderNames();
 }
 el('area').onchange=el('kind').onchange=renderNames;
