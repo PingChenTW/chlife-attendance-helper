@@ -1,12 +1,17 @@
 const meetingLabels = ['主日', '小排', '禱告'];
-const signed = n => n < 0 ? '−' + Math.abs(n) : '+' + n;
+const signed = n => n > 0 ? '+' + n : String(n).replace('-', '−');
 
-export function describeChange(differences, percent) {
-  const total = differences.reduce((sum, n) => sum + n, 0);
-  const rate = percent === null ? '2025 無紀錄' : (percent === 0 ? '0' : signed(percent)) + '%';
+function attendanceLine(label, count, delta, percent) {
+  const rate = percent === null ? '2025 無紀錄' : signed(percent) + '%';
+  return label + ' ' + count + ' 次（' + signed(delta) + ' 次，' + rate + '）';
+}
+
+export function describeChange(differences, percent, meetingStats) {
+  const net = differences.reduce((sum, n) => sum + n, 0);
+  const total = meetingStats.reduce((sum, [current]) => sum + current, 0);
   return {
-    total,
-    summary: (total === 0 ? '合計持平' : '合計 ' + signed(total) + ' 次') + '（' + rate + '）',
-    meetings: differences.map((n, i) => meetingLabels[i] + (n === 0 ? '持平' : ' ' + signed(n)))
+    net,
+    summary: attendanceLine('合計', total, net, percent),
+    meetings: meetingStats.map(([current, rate], i) => attendanceLine(meetingLabels[i], current, differences[i], rate))
   };
 }

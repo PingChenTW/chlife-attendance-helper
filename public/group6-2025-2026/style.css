@@ -12,5 +12,5 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:650;color:var(--ink);
 .name-list .name{padding:8px 10px;min-width:0}
 .person-total,.person-meetings{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
 .person-total{justify-content:space-between}.person-total span{font-weight:650}
-.person-meetings{font-size:.95rem;margin-top:3px}
+.person-meetings{display:grid;gap:2px;font-size:.95rem;margin-top:4px}
 .name-list .name small{display:block;margin:4px 0 0;color:var(--quiet)}

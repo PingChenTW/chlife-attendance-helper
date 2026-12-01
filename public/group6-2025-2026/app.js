@@ -1,6 +1,6 @@
 import {report as data} from './data.js?v=3';
-import {people} from './names.js?v=3';
-import {describeChange} from './changes.js';
+import {people} from './names.js?v=4';
+import {describeChange} from './changes.js?v=4';
 
 const el=id=>document.getElementById(id);
 const fmt=(v,d=1)=>Number(v).toFixed(d);
@@ -71,11 +71,11 @@ bars('age-bars',data.age.map(r=>[r[0],[[r[1],'#657892'],[r[2],'#087461']]]),Math
 table('stages',['主日群組','2025','2026'],data.stage.map(r=>[r[0],pct(r[1]),pct(r[2])]));
 for(const v of ['全大組',...data.district.map(r=>r[0])])el('area').add(new Option(v,v));
 for(const v of ['2026 新增','2026 無出席紀錄','遷出','明顯增加','明顯減少','穩定持續','聚會別轉變'])el('kind').add(new Option(v,v));
-function nameCard([,name,,note,differences,percent]){
- const change=describeChange(differences,percent);
+function nameCard([,name,,note,differences,percent,meetingStats]){
+ const change=describeChange(differences,percent,meetingStats);
  const color=n=>n===0?'':tone(n);
  const meetings=change.meetings.map((label,i)=>'<span class="'+color(differences[i])+'">'+esc(label)+'</span>').join('');
- return '<li class="name"><div class="person-total"><strong>'+esc(name)+'</strong><span class="'+color(change.total)+'">'+esc(change.summary)+'</span></div><div class="person-meetings">'+meetings+'</div>'+(note?'<small>'+esc(note)+'</small>':'')+'</li>';
+ return '<li class="name"><div class="person-total"><strong>'+esc(name)+'</strong><span class="'+color(change.net)+'">'+esc(change.summary)+'</span></div><div class="person-meetings">'+meetings+'</div>'+(note?'<small>'+esc(note)+'</small>':'')+'</li>';
 }
 function renderNames(){
  const a=el('area').value,k=el('kind').value;
