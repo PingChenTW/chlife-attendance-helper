@@ -62,7 +62,8 @@ el('plot').onclick=e=>{const rect=el('plot').getBoundingClientRect(),n=getSeries
 const observer=new ResizeObserver(()=>draw());observer.observe(el('plot'));
 bars('district-bars',data.district.map(r=>[r[0],[[r[3],'#087461'],[r[5],'#ad5044']]]),Math.max(...data.district.flatMap(r=>[r[3],r[5]])));
 table('district-table',['小區','新增（占比）','未見（占比）','其中遷出'],data.district.map(r=>[r[0],r[3]+'（'+pct(r[4])+'）',r[5]+'（'+pct(r[6])+'）',r[7]]));
-el('class-bars').innerHTML=data.classes.filter(x=>x[1]).map(([k,v,p])=>'<div class="pair"><strong>'+esc(k)+'</strong><span>'+v+' 筆　'+pct(p)+'</span></div>').join('');
+el('member-count').textContent=people.length;
+el('class-bars').innerHTML=data.classes.filter(x=>x[1]).map(([k,v,p])=>'<div class="pair"><strong>'+esc(k)+'</strong><span>'+v+' 人　'+pct(p)+'</span></div>').join('');
 table('meeting-change',['聚會','明顯增加','明顯減少'],data.meetingChanges);
 bars('age-bars',data.age.map(r=>[r[0],[[r[1],'#657892'],[r[2],'#087461']]]),Math.max(...data.age.flatMap(r=>r.slice(1))),true);
 table('stages',['主日群組','2025','2026'],data.stage.map(r=>[r[0],pct(r[1]),pct(r[2])]));
@@ -70,8 +71,14 @@ for(const v of ['全大組',...data.district.map(r=>r[0])])el('area').add(new Op
 for(const v of ['2026 新增','2026 未見','其中標記遷出','明顯增加','明顯減少','穩定持續','聚會別轉變','其餘雙年有出席'])el('kind').add(new Option(v,v));
 function renderNames(){
  const a=el('area').value,k=el('kind').value;
+ el('stable-rule').hidden=k!=='穩定持續';
  const matches=people.filter(([area,,kind,note])=>(a==='全大組'||area===a)&&(k==='其中標記遷出'?note.includes('遷出')&&kind==='2026 未見':k===kind));
  el('list-info').textContent=a+' · '+k+'　'+matches.length+' 筆';
  el('names').innerHTML=data.district.map(([area])=>{const rows=matches.filter(row=>row[0]===area);return rows.length?'<h3>'+esc(area)+'</h3><div class="name-list">'+rows.map(row=>'<span class="name">'+esc(row[1])+(row[3]?'<small>'+esc(row[3])+'</small>':'')+'</span>').join('')+'</div>':''}).join('');
 }
-el('area').onchange=el('kind').onchange=renderNames;renderNames();renderSeries();
+function showLinkedRoster(){
+ if(location.hash==='#stable'){el('kind').value='穩定持續';el('area').value='全大組';el('stable').open=true}
+ renderNames();
+}
+el('area').onchange=el('kind').onchange=renderNames;
+window.addEventListener('hashchange',showLinkedRoster);showLinkedRoster();renderSeries();

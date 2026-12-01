@@ -15,15 +15,15 @@
 <div id="plot"></div><div class="selector"><button id="prev" aria-label="前一期">‹</button><label id="period-label" for="position">選擇週次</label><input id="position" type="range" min="0" max="47" value="0"><button id="next" aria-label="後一期">›</button></div>
 <div id="readout" role="status"></div><p class="note" id="chart-note"></p></div>
 <details><summary>查看完整週表或月表</summary><div id="series-table"></div></details></section>
-<section id="district"><h2>各小區新增與未見</h2><p class="intro">新增 65 筆，未見 76 筆。未見中有 14 筆標記遷出，本次可確認換區而扣除的有 0 筆。</p>
+<section id="district"><h2>各小區新增與未見</h2><p class="intro">新增 65 人，未見 76 人，其中 14 人標記遷出。另有 1 人確認換區，合併兩區的點名後，列入穩定持續。</p>
 <div class="panel"><div class="legend"><span class="increase">新增</span><span class="decrease">未見</span></div><div id="district-bars"></div></div>
 <details><summary>各區人數、占比與遷出數</summary><div id="district-table"></div></details>
 <p class="note">新增占該區 2026 年出席人數，未見占該區 2025 年出席人數。兩者均以第六大組三種聚會的同期點名認定。</p></section>
-<section id="members"><h2>人員組成</h2><p class="intro">401 筆可跨年比對的具名紀錄。三種聚會在同一週各可計一次。</p>
+<section id="members"><h2>人員組成</h2><p class="intro">共有 <span id="member-count"></span> 位可比對。每人同一週參加多種聚會，出席週數算一週，主日、小排與禱告則各可計一次。</p>
 <div id="class-bars" class="panel"></div>
-<details open><summary>依小區與分類查看遮名名單</summary><div class="controls"><label>小區<select id="area"></select></label><label>分類<select id="kind"></select></label></div><p id="list-info" role="status"></p><div id="names"></div></details>
+<details open id="stable"><summary>依小區與分類查看遮名名單</summary><div class="controls"><label>小區<select id="area"></select></label><label>分類<select id="kind"></select></label></div><p id="list-info" role="status"></p><p id="stable-rule" hidden>兩年各出席至少 36 週（48 週的 75%），且各涵蓋至少 10 個月。兩年的出席週數、主日次數、小排次數、禱告次數、三種合計次數，五項各自相差最多 9。</p><div id="names"></div></details>
 <p class="note">姓名中間以 O 遮蔽。不同人可能顯示相同字樣。只有可確認同一人換到另一區才排除；跨區近名保留註記。</p>
-<details><summary>分類門檻與各聚會增減人數</summary><p>明顯增加或減少指兩年皆有出席，三種聚會合計相差至少 10 次。穩定持續指兩年各至少出席 36 週、橫跨至少 10 個月，且整體及各項差異均未達 10。</p><div id="meeting-change"></div></details></section>
+<details><summary>分類門檻與各聚會增減人數</summary><p>兩年皆有出席、三種合計相差至少 10 次，列為明顯增加或減少。合計相差最多 9 次，但單項或出席週數相差至少 10，列為聚會別轉變。其餘人中，兩年各出席至少 36 週、各涵蓋至少 10 個月者，列為穩定持續。</p><p>確認換區後，同人、同週、同種聚會只算一次，歸在目前小區。同名紀錄中，若只有一列兩年都有出席、其餘列兩年均為零，採用有出席的一列。其他身分疑義保留待核。</p><div id="meeting-change"></div></details></section>
 <section id="ages"><h2>出席者的年齡組成</h2><p class="intro">已知出生年者的年齡中位數從 45.5 歲升至 47 歲，65 歲以上占比由 13.6% 升至 15.7%。</p>
 <div class="panel"><div class="legend"><span class="previous">2025 全年</span><span class="current">2026 至 12/1</span></div><div id="age-bars"></div></div>
 <p class="note">實歲採原站年度報表，限至少出席兩週的聖徒。兩年各有 280、261 人具出生年，另有 45、42 人缺出生年。</p>
