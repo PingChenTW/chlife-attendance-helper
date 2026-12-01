@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#163e38">
+<title>第六大組聚會比較｜2025 與 2026</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head><body>
+<header><div class="wrap mast"><span>新竹市召會 <b>／</b> 第六大組</span><a href="./mobile-report.xlsx" download>下載手機版 Excel</a></div></header>
+<main class="wrap"><div class="hero"><p class="period">2025 <span>／</span> 2026</p><h1>第六大組聚會比較</h1><p>1 至 11 月 · 各 48 個主日週</p></div>
+<nav aria-label="報告章節"><a href="#trends">聚會趨勢</a><a href="#district">各小區</a><a href="#members">人員組成</a><a href="#ages">年齡</a></nav>
+<section id="trends"><h2>三種聚會的出席趨勢</h2><p class="intro">小排的週平均由 85.0 人升至 92.7 人，增幅 9.0%。選擇聚會可查看每週或各月的變化。</p>
+<div id="metrics" class="metrics" aria-label="選擇聚會"></div>
+<div class="panel"><div class="plot-head"><h3 id="plot-title"></h3><div class="seg" id="modes"><button data-mode="week" aria-pressed="true">逐週</button><button data-mode="month" aria-pressed="false">逐月</button></div></div>
+<div class="legend"><span class="previous">2025</span><span class="current">2026</span></div>
+<div id="plot"></div><div class="selector"><button id="prev" aria-label="前一期">‹</button><label id="period-label" for="position">選擇週次</label><input id="position" type="range" min="0" max="47" value="0"><button id="next" aria-label="後一期">›</button></div>
+<div id="readout" role="status"></div><p class="note" id="chart-note"></p></div>
+<details><summary>查看完整週表或月表</summary><div id="series-table"></div></details></section>
+<section id="district"><h2>各小區新增與未見</h2><p class="intro">新增 65 筆，未見 76 筆。未見中有 14 筆標記遷出，本次可確認換區而扣除的有 0 筆。</p>
+<div class="panel"><div class="legend"><span class="increase">新增</span><span class="decrease">未見</span></div><div id="district-bars"></div></div>
+<details><summary>各區人數、占比與遷出數</summary><div id="district-table"></div></details>
+<p class="note">新增占該區 2026 年出席人數，未見占該區 2025 年出席人數。兩者均以第六大組三種聚會的同期點名認定。</p></section>
+<section id="members"><h2>人員組成</h2><p class="intro">401 筆可跨年比對的具名紀錄。三種聚會在同一週各可計一次。</p>
+<div id="class-bars" class="panel"></div>
+<details open><summary>依小區與分類查看遮名名單</summary><div class="controls"><label>小區<select id="area"></select></label><label>分類<select id="kind"></select></label></div><p id="list-info" role="status"></p><div id="names"></div></details>
+<p class="note">姓名中間以 O 遮蔽。不同人可能顯示相同字樣。只有可確認同一人換到另一區才排除；跨區近名保留註記。</p>
+<details><summary>分類門檻與各聚會增減人數</summary><p>明顯增加或減少指兩年皆有出席，三種聚會合計相差至少 10 次。穩定持續指兩年各至少出席 36 週、橫跨至少 10 個月，且整體及各項差異均未達 10。</p><div id="meeting-change"></div></details></section>
+<section id="ages"><h2>出席者的年齡組成</h2><p class="intro">已知出生年者的年齡中位數從 45.5 歲升至 47 歲，65 歲以上占比由 13.6% 升至 15.7%。</p>
+<div class="panel"><div class="legend"><span class="previous">2025 全年</span><span class="current">2026 至 12/1</span></div><div id="age-bars"></div></div>
+<p class="note">實歲採原站年度報表，限至少出席兩週的聖徒。兩年各有 280、261 人具出生年，另有 45、42 人缺出生年。</p>
+<details><summary>同為 1–11 月的主日群組比較</summary><div id="stages"></div></details></section>
+<footer><p>資料取自新竹市召會「召會生活人數統計」，整理日期 2026/12/1。主日統計沿用原站拆分兒童主日的週報口徑。</p><a href="#trends">回到聚會趨勢</a></footer>
+</main><noscript>請開啟 JavaScript 查看互動圖表，或使用頁首的手機版 Excel。</noscript></body></html>
