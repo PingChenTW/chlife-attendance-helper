@@ -14,7 +14,10 @@ function table(id,heads,items){
  el(id).innerHTML='<div class="scroll"><table><thead><tr>'+heads.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+items.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function bars(id,rows,maxValue,scale=75){
- el(id).innerHTML=rows.map(([title,items])=>'<div class="brow"><strong>'+esc(title)+'</strong><div class="rails">'+items.map(([v,color,label])=>'<div class="rail"><i style="width:'+scale*v/maxValue+'%;background:'+color+'"></i><span>'+esc(label??v)+'</span></div>').join('')+'</div></div>').join('');
+ el(id).innerHTML=rows.map(([title,items])=>'<div class="brow"><strong>'+esc(title)+'</strong><div class="rails">'+items.map(([count,color,share])=>{
+  const label=share===undefined?esc(count):'<b>'+esc(count)+' 人</b><small>（'+pct(share)+'）</small>';
+  return '<div class="rail"><i style="width:'+scale*count/maxValue+'%;background:'+color+'"></i><span>'+label+'</span></div>';
+ }).join('')+'</div></div>').join('');
 }
 function getSeries(){
  return mode==='week'?data.week.map((r,i)=>({x:'W'+String(i+1).padStart(2,'0'),m:Number(r[1].slice(5,7)),date:r.slice(0,2),v:r.slice(2+meeting*2,4+meeting*2)})):
@@ -67,7 +70,9 @@ el('class-note').textContent='各類占比以全組 '+data.memberCount+' 人計�
 el('class-bars').innerHTML=data.classes.filter(x=>x[1]).map(([k,v,p])=>'<div class="pair"><strong>'+esc(k)+'</strong><span>'+v+' 人　'+pct(p)+'</span></div>').join('');
 table('meeting-change',['聚會','明顯增加','明顯減少'],data.meetingChanges);
 const countShare=(count,unit,share)=>count.toLocaleString('zh-TW')+' '+unit+'（'+pct(share)+'）';
-bars('age-bars',data.age.map(([band,a,b,n,m])=>[band,[[a,'#657892',countShare(n,'人',a)],[b,'#087461',countShare(m,'人',b)]]]),Math.max(...data.age.flatMap(r=>r.slice(1,3))),100);
+const ageBars=data.age.map(([band,share25,share26,count25,count26])=>[band,[[count25,'#657892',share25],[count26,'#087461',share26]]]);
+const maxAgeCount=Math.max(...ageBars.flatMap(([,years])=>years.map(([count])=>count)));
+bars('age-bars',ageBars,maxAgeCount,100);
 table('stages',['主日群組','2025','2026'],data.stage.map(([label,a,b,n,m])=>[label,countShare(n,'人次',a),countShare(m,'人次',b)]));
 for(const v of ['全大組',...data.district.map(r=>r[0])])el('area').add(new Option(v,v));
 for(const v of ['2026 新增','2026 無出席紀錄','遷出','明顯增加','明顯減少','穩定持續','聚會別轉變'])el('kind').add(new Option(v,v));

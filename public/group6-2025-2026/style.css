@@ -16,3 +16,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:650;color:var(--ink);
 .name-list .name small{display:block;margin:4px 0 0;color:var(--quiet)}
 #age-bars .rail{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem}
 #age-bars .rail span{text-align:right}
+#age-bars .rail small{font-size:.85rem;color:var(--quiet)}
