@@ -1,5 +1,5 @@
-import {report as data} from './data.js';
-import {people} from './names.js?v=2';
+import {report as data} from './data.js?v=3';
+import {people} from './names.js?v=3';
 import {describeChange} from './changes.js';
 
 const el=id=>document.getElementById(id);
@@ -62,14 +62,15 @@ el('position').oninput=e=>{position=Number(e.target.value);draw()};el('prev').on
 el('plot').onclick=e=>{const rect=el('plot').getBoundingClientRect(),n=getSeries().length;position=Math.max(0,Math.min(n-1,Math.floor((e.clientX-rect.left-30)/(rect.width-39)*n)));draw()};
 const observer=new ResizeObserver(()=>draw());observer.observe(el('plot'));
 bars('district-bars',data.district.map(r=>[r[0],[[r[3],'#087461'],[r[5],'#ad5044']]]),Math.max(...data.district.flatMap(r=>[r[3],r[5]])));
-table('district-table',['小區','新增（占比）','未見（占比）','其中遷出'],data.district.map(r=>[r[0],r[3]+'（'+pct(r[4])+'）',r[5]+'（'+pct(r[6])+'）',r[7]]));
-el('member-count').textContent=people.length;
+table('district-table',['小區','新增（占比）','無出席紀錄（占比）','遷出'],data.district.map(r=>[r[0],r[3]+'（'+pct(r[4])+'）',r[5]+'（'+pct(r[6])+'）',r[7]]));
+el('member-count').textContent=data.memberCount;
+el('class-note').textContent='各類占比以全組 '+data.memberCount+' 人計算。另有 '+data.uncategorized+' 人兩年都有出席，未達上述分類門檻，明細收在 Excel「分區名單」。';
 el('class-bars').innerHTML=data.classes.filter(x=>x[1]).map(([k,v,p])=>'<div class="pair"><strong>'+esc(k)+'</strong><span>'+v+' 人　'+pct(p)+'</span></div>').join('');
 table('meeting-change',['聚會','明顯增加','明顯減少'],data.meetingChanges);
 bars('age-bars',data.age.map(r=>[r[0],[[r[1],'#657892'],[r[2],'#087461']]]),Math.max(...data.age.flatMap(r=>r.slice(1))),true);
 table('stages',['主日群組','2025','2026'],data.stage.map(r=>[r[0],pct(r[1]),pct(r[2])]));
 for(const v of ['全大組',...data.district.map(r=>r[0])])el('area').add(new Option(v,v));
-for(const v of ['2026 新增','2026 未見','其中標記遷出','明顯增加','明顯減少','穩定持續','聚會別轉變','其餘雙年有出席'])el('kind').add(new Option(v,v));
+for(const v of ['2026 新增','2026 無出席紀錄','遷出','明顯增加','明顯減少','穩定持續','聚會別轉變'])el('kind').add(new Option(v,v));
 function nameCard([,name,,note,differences,percent]){
  const change=describeChange(differences,percent);
  const color=n=>n===0?'':tone(n);
@@ -79,13 +80,15 @@ function nameCard([,name,,note,differences,percent]){
 function renderNames(){
  const a=el('area').value,k=el('kind').value;
  el('stable-rule').hidden=k!=='穩定持續';
- const matches=people.filter(([area,,kind,note])=>(a==='全大組'||area===a)&&(k==='其中標記遷出'?note.includes('遷出')&&kind==='2026 未見':k===kind));
+ const matches=people.filter(([area,,kind,note])=>(a==='全大組'||area===a)&&(k==='遷出'?note.split('、').includes('遷出')&&kind==='2026 無出席紀錄':k===kind));
  el('list-info').textContent=a+' · '+k+'　'+matches.length+' 人｜2026 比 2025（次）';
+ if(k==='2026 無出席紀錄')el('list-info').textContent+='。2025 年同期有出席，2026 年 1–11 月本大組三種聚會點名均為零。';
+ if(k==='遷出')el('list-info').textContent+='。原站已註記遷出，這些人已計入「2026 無出席紀錄」。';
  el('names').innerHTML=data.district.map(([area])=>{const rows=matches.filter(row=>row[0]===area);return rows.length?'<h3>'+esc(area)+'</h3><ul class="name-list">'+rows.map(nameCard).join('')+'</ul>':''}).join('');
 }
 function showLinkedRoster(){
  if(location.hash==='#stable'){
-  const kinds=new Map([['increase','明顯增加'],['decrease','明顯減少']]);
+  const kinds=new Map([['increase','明顯增加'],['decrease','明顯減少'],['absent','2026 無出席紀錄'],['moved','遷出']]);
   el('kind').value=kinds.get(new URLSearchParams(location.search).get('kind'))||'穩定持續';
   el('area').value='全大組';el('stable').open=true;
  }
