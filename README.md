@@ -8,6 +8,8 @@
 
 [第六大組 2025、2026 年 1–11 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/group6-2025-2026/)提供手機圖表、各小區遮名名單與手機版 Excel。
 
+[全召會 2025、2026 年 1–11 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)涵蓋第一至第八大組，提供逐月與逐週比較、人員變化、年齡組成及獨立手機版 Excel。
+
 **[手機使用說明（可貼到 LINE 分享）](https://pingchentw.github.io/chlife-attendance-helper/help.html)**：四步點名、名單編輯、兒童點名、報表與八個大組入口。點名及報表畫面上方的「說明」會保留原大組；說明頁可複製分享網址，不讀取姓名或出席資料，也不需要啟動後端。
 
 **[獨立手機使用統計](https://pingchentw.github.io/chlife-attendance-helper/usage.html)**：免登入查看各大組的點名頁開啟、名單查詢、點名送出與報表查詢。正式設定 Upstash 免費資料庫持續保存，已存入數字跨主機重啟保留，另顯示啟用至今累計；不記姓名或個別出席。無資料庫設定時才是重啟歸零試用。設定、計數及限制見 [使用統計維護說明](USAGE.md)。
