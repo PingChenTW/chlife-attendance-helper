@@ -14,7 +14,7 @@
 
 [八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)可依身分或兒童聚會項目，在同一張表比較八組和全召會的每週平均人數與增減。
 
-[家聚會出訪與受訪](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#home-visits)以一個按鈕切換出訪或受訪的每週平均人數。手機版 Excel 的「家聚會」工作表也可切換。
+[小排計入出訪與受訪](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/with-visits.html#home-visits)可一鍵切換只算小排或合併三項。同人同週計一次，另列當週只有家聚會的人數與三項相加的人次。
 
 **[手機使用說明（可貼到 LINE 分享）](https://pingchentw.github.io/chlife-attendance-helper/help.html)**：四步點名、名單編輯、兒童點名、報表與八個大組入口。點名及報表畫面上方的「說明」會保留原大組；說明頁可複製分享網址，不讀取姓名或出席資料，也不需要啟動後端。
 
