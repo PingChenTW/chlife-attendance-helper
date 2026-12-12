@@ -52,6 +52,7 @@ try{
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.kind===k)));
  }
  function overview(){
+  el('smallGroupReport').href=scope?'small-groups/group-'+scope+'.html':'small-groups/';
   document.querySelectorAll('.scopeName').forEach(e=>e.textContent=groups[scope]);el('scope').value=scope;el('listGroup').value=scope;setArea();
   el('cards').innerHTML=meetings.map((m,j)=>{const [a,b]=[0,1].map(y=>yearlyAverage(data,scope,j,y));return '<article class="card"><b>'+m+'</b><div><strong>'+nf(b,1)+'</strong> 人</div><small>2025　'+nf(a,1)+' 人</small><span class="'+change(a,b)+'">'+sign(b-a,1)+' 人（'+percent(a,b)+'）</span></article>'}).join('');
   const pp=ind.people.filter(p=>!scope||p[0]===scope),nn=pp.length;const count=k=>pp.filter(p=>p[3]===k).length;
