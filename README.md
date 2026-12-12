@@ -12,6 +12,8 @@
 
 [全召會小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)可切換全召會與第一至第八大組，按參加者身分呈現 2025 全年及 2026 上下半年的小排出席。青少年與大學各有三期圖表和人數。各組有獨立分享網址與手機版 Excel。
 
+[八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)可依身分或兒童聚會項目，在同一張表比較八組和全召會的每週平均人數與增減。
+
 **[手機使用說明（可貼到 LINE 分享）](https://pingchentw.github.io/chlife-attendance-helper/help.html)**：四步點名、名單編輯、兒童點名、報表與八個大組入口。點名及報表畫面上方的「說明」會保留原大組；說明頁可複製分享網址，不讀取姓名或出席資料，也不需要啟動後端。
 
 **[獨立手機使用統計](https://pingchentw.github.io/chlife-attendance-helper/usage.html)**：免登入查看各大組的點名頁開啟、名單查詢、點名送出與報表查詢。正式設定 Upstash 免費資料庫持續保存，已存入數字跨主機重啟保留，另顯示啟用至今累計；不記姓名或個別出席。無資料庫設定時才是重啟歸零試用。設定、計數及限制見 [使用統計維護說明](USAGE.md)。
