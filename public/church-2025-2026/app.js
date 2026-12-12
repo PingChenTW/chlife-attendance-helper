@@ -8,13 +8,32 @@ const nf=(v,d=0)=>v.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFract
 const table=(header,rows)=>'<table><thead><tr>'+header.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 async function load(file){const r=await fetch(file);if(!r.ok)throw Error(file);return r.json()}
 try{
- const [data,ind]=await Promise.all([load('summary.json'),load('people.json')]);
+ const [base,ind,reading]=await Promise.all([load('summary.json'),load('people.json'),load('life-study/data.json')]);
+ const personalMeetings=base.meetings;
+ const readingByDate=new Map(reading.dates.map((date,i)=>[date,reading.weekly[i].map(sum)]));
+ const groupIndex=base.groups.map(name=>reading.groups.indexOf(name));
+ if(groupIndex.includes(-1))throw Error('生命讀經大組資料不完整');
+ const data={...base,meetings:[...personalMeetings,reading.meeting],
+  weekly:base.weekly.map((year,y)=>year.map((row,w)=>{
+   const counts=readingByDate.get(base.dates[y][w]);
+   if(!counts)throw Error('生命讀經週次資料不完整');
+   return row.map((meetings,g)=>[...meetings,counts[groupIndex[g]]]);
+  }))};
  const groups=data.groups,meetings=data.meetings;
- let scope=0,meeting=0,shown=24;
+ const readingIndex=meetings.indexOf(reading.meeting);
+ const query=new URLSearchParams(location.search);
+ let scope=/^[1-8]$/.test(query.get('group'))?Number(query.get('group')):0;
+ const meetingKeys=['sunday','small-groups','prayer','life-study'];
+ let meeting=Math.max(0,meetingKeys.indexOf(query.get('meeting'))),shown=24;
  opts(el('scope'),namesOpts(groups));opts(el('listGroup'),namesOpts(['全部大組',...groups.slice(1)]));
  for(const id of ['meeting','groupMeeting'])opts(el(id),namesOpts(meetings));
+ el('meeting').value=el('groupMeeting').value=meeting;
  opts(el('kind'),[...namesOpts(ind.categories),['遷出（無出席之內）',6]]);
  function updateMeetingLinks(){
+   const page=new URL(location.href);
+   if(scope)page.searchParams.set('group',scope);else page.searchParams.delete('group');
+   if(meeting)page.searchParams.set('meeting',meetingKeys[meeting]);else page.searchParams.delete('meeting');
+   if(page.href!==location.href)history.replaceState(null,'',page);
    for(const link of document.querySelectorAll('.meeting-report')){
      const target=new URL(link.href);
      target.search=scope?'group='+scope:'';
@@ -35,6 +54,8 @@ try{
   rows.forEach((_,i)=>{if(monthly||i===0||data.dates[1][i].slice(5,7)!==data.dates[1][i-1].slice(5,7))svg+='<text text-anchor="middle" x="'+x(i)+'" y="233" fill="#40565a" font-size="15">'+(monthly?i+1:+data.dates[1][i].slice(5,7))+'月</text>'});
   el('chart').innerHTML=svg+'</svg>';
   el('chartnote').textContent=monthly?'每月按該年實際主日歸月，以該月週數計算平均。':'每個色塊依 2026 年主日月份區分。第 22 週分別為 2025/6/1 與 2026/5/31。';
+  if(meeting===readingIndex)el('chartnote').textContent+=' 生命讀經依八組逐人點名，2025 年無點名紀錄。全召會首筆為 2026/5/3 當週，平均包含期間內全部週次。';
+  el('reading-download').hidden=meeting!==readingIndex;
   el('series').innerHTML=table([monthly?'月份':'週次／日期¹','2025','2026','增減','增減率'],rows.map(([a,b],i)=>['<span style="background:'+colors[monthly?i:+data.dates[1][i].slice(5,7)-1]+'">'+(monthly?(i+1)+' 月':'W'+String(i+1).padStart(2,'0')+'<br>'+data.dates[0][i].slice(5)+' / '+data.dates[1][i].slice(5))+'</span>',nf(a,d),nf(b,d),'<span class="'+change(a,b)+'">'+sign(b-a,d)+'</span>',percent(a,b)]))+(!monthly?'<small>¹ 左為 2025 主日，右為 2026 主日。</small>':'');
   el('grouptable').innerHTML=table(['組別','2025','2026','差額','增減率'],[...groups.keys()].map(g=>{const [a,b]=[0,1].map(y=>yearlyAverage(data,g,meeting,y));return ['<button class="link" data-scope="'+g+'">'+groups[g]+'</button>',nf(a,1),nf(b,1),'<span class="'+change(a,b)+'">'+sign(b-a,1)+'</span>',percent(a,b)]}));
  }
@@ -55,14 +76,21 @@ try{
   const rows=ind.people.filter(p=>(!g||p[0]===g)&&(!area||p[0]+'|'+p[1]===area)&&(k===6?p[8]==='遷出':p[3]===k));
   el('listcount').textContent=(g?groups[g]:'全召會')+' · '+el('kind').selectedOptions[0].text+' · 共 '+nf(rows.length)+' 人，已顯示 '+Math.min(rows.length,shown)+' 人。';
   let last='';el('names').innerHTML=rows.slice(0,shown).map(p=>{const [g,a,n,k,old,now,,,note]=p,title=groups[g]+' · '+a;let section='';if(title!==last){last=title;section='<h4 class="district">'+esc(title)+'</h4>'}
-   return section+'<div class="person"><h4>'+esc(n)+'　<span class="muted">'+esc([note,reason(p,meetings)].filter(Boolean).join(' · '))+'</span></h4><p class="'+change(sum(old),sum(now))+'">'+personalLine('合計',sum(old),sum(now))+'</p><div class="values">'+meetings.map((m,i)=>'<span class="'+change(old[i],now[i])+'">'+personalLine(m,old[i],now[i])+'</span>').join('')+'</div></div>'}).join('');
+   return section+'<div class="person"><h4>'+esc(n)+'　<span class="muted">'+esc([note,reason(p,personalMeetings)].filter(Boolean).join(' · '))+'</span></h4><p class="'+change(sum(old),sum(now))+'">'+personalLine('合計',sum(old),sum(now))+'</p><div class="values">'+personalMeetings.map((m,i)=>'<span class="'+change(old[i],now[i])+'">'+personalLine(m,old[i],now[i])+'</span>').join('')+'</div></div>'}).join('');
   el('more').hidden=shown>=rows.length;
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.kind===k)));
  }
  function overview(){
   el('smallGroupReport').href=scope?'small-groups/group-'+scope+'.html':'small-groups/';
   document.querySelectorAll('.scopeName').forEach(e=>e.textContent=groups[scope]);el('scope').value=scope;el('listGroup').value=scope;setArea();
-  el('cards').innerHTML=meetings.map((m,j)=>{const [a,b]=[0,1].map(y=>yearlyAverage(data,scope,j,y));return '<article class="card"><b>'+m+'</b><div><strong>'+nf(b,1)+'</strong> 人</div><small>2025　'+nf(a,1)+' 人</small><span class="'+change(a,b)+'">'+sign(b-a,1)+' 人（'+percent(a,b)+'）</span></article>'}).join('');
+  el('cards').innerHTML=meetings.map((m,j)=>{
+   const [a,b]=[0,1].map(y=>yearlyAverage(data,scope,j,y));
+   const noReadingBaseline=j===readingIndex&&!a;
+   const detail=noReadingBaseline
+    ? '<span>2026 有點名 '+data.weekly[1].filter(row=>row[scope][j]>0).length+'／'+data.weekly[1].length+' 週</span>'
+    : '<span class="'+change(a,b)+'">'+sign(b-a,1)+' 人（'+percent(a,b)+'）</span>';
+   return '<article class="card"><b>'+m+'</b><div><strong>'+nf(b,1)+'</strong> 人</div><small>2025　'+(noReadingBaseline?'無點名紀錄':nf(a,1)+' 人')+'</small>'+detail+'</article>';
+  }).join('');
   const pp=ind.people.filter(p=>!scope||p[0]===scope),nn=pp.length;const count=k=>pp.filter(p=>p[3]===k).length;
   el('denom').textContent='兩年同期至少出席一次、可比對身分的具名者共 '+nf(nn)+' 人。各類占比皆以這些人為分母。';
   el('classes').innerHTML=ind.categories.map((v,k)=>'<button type="button" data-kind="'+k+'"><span>'+v+'</span><small><strong class="'+([0,2].includes(k)?'up':[1,3].includes(k)?'down':'')+'">'+nf(count(k))+'</strong>人　'+(count(k)*100/nn).toFixed(1)+'%</small></button>').join('');

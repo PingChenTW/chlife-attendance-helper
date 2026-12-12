@@ -1,6 +1,6 @@
 # 一起點名
 
-主日、禱告、生命讀經有三份獨立的分期報表與手機 Excel，入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。
+主日、禱告、生命讀經有三份獨立的分期報表與手機 Excel，入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期身分統計中的中壯含原站青壯與中壯。比較首頁的聚會總覽及八組比較可選生命讀經。
 
 2026-11-09 新增連線監測：手機先確認輔助服務，再載入小區與名單；錯誤顯示失敗階段與短查詢碼。公開統計新增初始化、連線失敗及限流次數；匿名診斷不包含姓名或出席，不自動重送點名。維護與限制見 [DIAGNOSTICS.md](DIAGNOSTICS.md)。這不能回補或證明 11/8 的唯一故障原因。
 
