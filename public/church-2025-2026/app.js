@@ -14,7 +14,15 @@ try{
  opts(el('scope'),namesOpts(groups));opts(el('listGroup'),namesOpts(['全部大組',...groups.slice(1)]));
  for(const id of ['meeting','groupMeeting'])opts(el(id),namesOpts(meetings));
  opts(el('kind'),[...namesOpts(ind.categories),['遷出（無出席之內）',6]]);
+ function updateMeetingLinks(){
+   for(const link of document.querySelectorAll('.meeting-report')){
+     const target=new URL(link.href);
+     target.search=scope?'group='+scope:'';
+     link.href=target.href;
+   }
+ }
  function trend(){
+   updateMeetingLinks();
   const monthly=el('period').value==='month',rows=periods(data,scope,meeting,monthly),d=monthly?1:0;
   el('chartTitle').textContent=groups[scope]+' · '+meetings[meeting]+(monthly?'每月平均每週人數':'逐週出席人數');
   const W=660,H=245,l=49,r=650,t=12,b=208,step=(r-l)/rows.length;
