@@ -20,3 +20,22 @@ if (metricSelect) {
   metricSelect.addEventListener('change', showMetric);
   window.addEventListener('pageshow', showMetric);
 }
+
+const visitToggle = document.getElementById('visit-toggle');
+if (visitToggle) {
+  const status = document.getElementById('visit-status');
+  const views = document.querySelectorAll('#visit-results [data-visit]');
+  let outgoing = true;
+  function showVisits() {
+    const current = outgoing ? '出訪' : '受訪';
+    for (const view of views) view.hidden = view.dataset.visit !== current;
+    status.textContent = '目前顯示：' + current;
+    visitToggle.textContent = outgoing ? '切換為受訪' : '切換為出訪';
+  }
+  visitToggle.addEventListener('click', () => {
+    outgoing = !outgoing;
+    showVisits();
+  });
+  showVisits();
+  visitToggle.parentElement.hidden = false;
+}
