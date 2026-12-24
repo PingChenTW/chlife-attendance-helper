@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183d38"><meta name="robots" content="noindex,nofollow,noarchive">
+  <title>9–12 月人數統計｜新竹市召會</title>
+  <link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head><body>
+<header><div class="wrap">
+  <div class="mast"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>新竹市召會</div>
+  <div class="intro"><div><p class="years">2025 ／ 2026</p><h1>9–12 月人數統計</h1></div>
+    <label class="scope" for="scope">統計範圍<select id="scope" disabled><option>全召會</option></select></label></div>
+</div></header>
+<main class="wrap">
+  <p id="status" role="status">正在讀取正式週報…</p><noscript>請啟用 JavaScript 以查看分組統計。</noscript>
+  <div id="report" hidden>
+    <p class="coverage" id="coverage"></p>
+    <section aria-labelledby="overview"><div class="section-heading"><h2 id="overview"></h2><div class="legend"><span>2025</span><span>2026</span></div></div>
+      <p class="hint">點選項目可查看月份與八組比較。增減率以 2025 年同期為基準。</p>
+      <div class="cards" id="cards"></div>
+    </section>
+    <section class="panel" id="detail" aria-labelledby="detail-title">
+      <div class="section-heading"><h2 id="detail-title" tabindex="-1">月份比較</h2>
+        <label class="metric-label" for="metric">統計項目<select id="metric"></select></label></div>
+      <p class="hint" id="detail-note"></p>
+      <div class="months" id="months"></div>
+      <details id="trim"><summary>查看主日剔除的四週</summary><div class="trim-years" id="trim-weeks"></div></details>
+      <details><summary>查看逐週原始人數</summary><div id="weekly"></div></details>
+    </section>
+    <section class="panel" aria-labelledby="groups-title"><h2 id="groups-title">八組比較</h2>
+      <p class="hint" id="groups-note"></p><div id="groups"></div></section>
+    <footer><details><summary>統計口徑與資料來源</summary>
+      <ul><li>以正式週報週一至主日為一週，按主日日期歸月。比較時只採兩年都有數字的相同週次。</li>
+      <li>主日採原站「主日」欄。原站另列於「童」欄的學齡前及國小福音朋友兒童，未計入此欄。</li>
+      <li>全召會及各大組分別按各年主日人數排序，剔除最低兩週、最高兩週後取平均。同人數按日期排序，最低優先剔除較早週，最高優先剔除較晚週。各組可能剔除不同週。</li>
+      <li>家聚會按出訪與受訪人次相加，同一人當週兩項都有登錄時會計兩人次。小排與福音出訪各取自己的週報欄。</li>
+      <li>受浸採原站「當週受浸」逐週加總。生命讀經在 2025 年本期的原站週報為零，故只列人數差，沒有可計算的增減率。</li>
+      <li>資料取自<a href="https://www.chlife-stat.org/reports" rel="noreferrer">召會生活人數統計系統的正式週報</a>。原站補登可能影響往後查詢結果。</li></ul>
+    </details></footer>
+  </div>
+</main></body></html>
