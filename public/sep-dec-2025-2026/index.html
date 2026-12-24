@@ -15,12 +15,17 @@
   <div id="report" hidden>
     <p class="coverage" id="coverage"></p>
     <section aria-labelledby="overview"><div class="section-heading"><h2 id="overview"></h2><div class="legend"><span>2025</span><span>2026</span></div></div>
-      <p class="hint">點選項目可查看月份與八組比較。增減率以 2025 年同期為基準。</p>
+      <p class="hint">點選項目可查看逐週折線、月份及八組比較。只有主日平均剔除四週，其餘項目採全部同期週。增減率以 2025 年同期為基準。</p>
       <div class="cards" id="cards"></div>
     </section>
     <section class="panel" id="detail" aria-labelledby="detail-title">
-      <div class="section-heading"><h2 id="detail-title" tabindex="-1">月份比較</h2>
+      <div class="section-heading" id="weekly-trend"><h2 id="detail-title" tabindex="-1">逐週折線圖</h2>
         <label class="metric-label" for="metric">統計項目<select id="metric"></select></label></div>
+      <p class="hint" id="trend-note"></p>
+      <div class="trend-legend"><span>2025</span><span>2026</span><span id="marker-key" hidden>◇ 主日平均剔除週</span></div>
+      <div id="trend-plot"></div>
+      <div class="trend-inspect"><label for="trend-week">查看週次<select id="trend-week"></select></label><div id="trend-values" aria-live="polite"></div></div>
+      <h3 class="month-title" id="month-title">月份比較</h3>
       <p class="hint" id="detail-note"></p>
       <div class="months" id="months"></div>
       <details id="trim"><summary>查看主日剔除的四週</summary><div class="trim-years" id="trim-weeks"></div></details>

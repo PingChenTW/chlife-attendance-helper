@@ -1,4 +1,5 @@
 import { metrics, weeklyValue, pairWeeks, summarize, change } from './model.js';
+import { createTrend } from './trend.js';
 
 const byId = id => document.getElementById(id);
 const groupInput = byId('scope'), metricInput = byId('metric');
@@ -20,6 +21,7 @@ const el = (tag, text, cls) => {
 };
 const metricName = key => metrics.find(([id]) => id === key)[1];
 let source;
+const updateTrend = createTrend(byId('trend-plot'), byId('trend-week'), byId('trend-values'));
 
 function results(group, key) {
   return pairWeeks(source, group, key).map(weeks => summarize(weeks, key));
@@ -109,14 +111,22 @@ function makeTable(headings, rows) {
 function showWeekly(group,key,pair) {
   const newer = new Map(source.weeks.filter(w => w.date.startsWith('2026')).map(w => [w.week,w]));
   const older = source.weeks.filter(w => w.date.startsWith('2025'));
-  const rows = older.map(w => {
+  const trendWeeks = older.map(w => {
+    const samples = [w,newer.get(w.week)].map((item,i) => ({
+      date:item?.date, value:weeklyValue(source,item,group,key),
+      omitted:item && pair[i].excluded.find(x => x.date === item.date)?.kind
+    }));
+    return {week:w.week, samples};
+  });
+  updateTrend(trendWeeks, unit(key), source.groups[group] + ' ' + metricName(key));
+  const rows = older.map((w,index) => {
     const cells = [w.week+' 週'];
     [w,newer.get(w.week)].forEach((item,i) => {
       const box = el('div',undefined,'raw-cell');
       if (item) {
-        const omitted = pair[i].excluded.find(x => x.date === item.date);
-        box.append(el('small',md(item.date)),el('b',fmt(weeklyValue(source,item,group,key),0)));
-        if (omitted) box.append(el('small',omitted.kind+' · 剔除','omitted'));
+        const sample = trendWeeks[index].samples[i];
+        box.append(el('small',md(item.date)),el('b',fmt(sample.value,0)));
+        if (sample.omitted) box.append(el('small',sample.omitted+' · 剔除','omitted'));
         if (key === 'home') box.append(el('small','出 ' + fmt(weeklyValue(source,item,group,'homeOut'),0) + ' ／ 受 ' + fmt(weeklyValue(source,item,group,'homeIn'),0)));
         if (!newer.has(w.week)) box.append(el('small','未納入同期'));
       } else box.append(el('small','待結週'));
@@ -139,7 +149,12 @@ function render() {
   const group = Number(groupInput.value), key = metricInput.value;
   const pair = results(group,key), label = source.groups[group];
   byId('overview').textContent = label + ' · 八項總覽';
-  byId('detail-title').textContent = metricName(key) + ' · 月份比較';
+  byId('detail-title').textContent = metricName(key) + ' · 逐週折線圖';
+  byId('trend-note').textContent = label + '｜' + (key === 'baptism' ? '每點為當週受浸人數，期間合計採全部同期週。' :
+    key === 'sunday' ? '每點為當週主日人數。兩年各有 ' + pair[0].compared + ' 個同期週，各剔除最高、最低各兩週後，以 ' + pair[0].count + ' 週計算平均。' :
+    '每點為當週' + (key === 'home' ? '出訪＋受訪人次' : '人數') + '，週平均採全部 ' + pair[0].compared + ' 個同期週。');
+  byId('marker-key').hidden = key !== 'sunday';
+  byId('month-title').textContent = metricName(key) + ' · 月份比較';
   byId('detail-note').textContent = label + '｜' + measure(key) + '（' + unit(key) + '）。' +
     (key === 'sunday' ? '先按整段期間剔除四週，再以各月保留週計算平均。' :
      key === 'baptism' ? '各月加總當週受浸人數。' : '每月以納入的週數計算平均。');
@@ -168,5 +183,6 @@ async function start() {
   for (const select of [groupInput,metricInput]) select.addEventListener('change',render);
   render();
   byId('status').hidden = true; byId('report').hidden = false;
+  if (location.hash === '#weekly-trend') requestAnimationFrame(() => byId('weekly-trend').scrollIntoView());
 }
 start().catch(() => { byId('status').textContent = '週報載入失敗，請重新整理頁面。'; });
