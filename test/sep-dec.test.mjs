@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pairWeeks, summarize, change } from '../public/sep-dec-2025-2026/model.js';
+import { coreCategory } from '../public/sep-dec-2025-2026/core.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
+
+test('75% across all three meetings includes the boundary and separates changes from absence', () => {
+  const edge=[16,4,16], below=[15,4,16], none=[0,0,0];
+  assert.equal(coreCategory(below,edge,36),0);
+  assert.equal(coreCategory(edge,[12,12,12],36),1);
+  assert.equal(coreCategory(edge,below,36),2);
+  assert.equal(coreCategory(edge,none,36),2);
+  assert.equal(coreCategory(none,below,36),-1);
+});
 
 test('Sunday removes four distinct weeks even with ties and uses retained weeks for month averages', () => {
   const result = summarize(series([8, 8, 8, 8, 20, 20]), 'sunday');

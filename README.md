@@ -1,5 +1,7 @@
 # 一起點名
 
+[中幹總覽](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#core)以兩年同期三項出席合計比較新增、穩定、消失，可展開遮名名單與次數。全召會和各大組的週報也可按六個年齡層檢視。
+
 [新竹市召會 9–12 月人數統計](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)可比較 2025、2026 年全召會及八大組的八項週報數字。逐週折線可點選週次查看兩年的原始數字，主日以菱形標出計算平均時剔除的週次。
 
 主日、禱告、生命讀經有三份獨立的分期報表與手機 Excel，入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期身分統計中的中壯含原站青壯與中壯。比較首頁的聚會總覽及八組比較可選生命讀經。

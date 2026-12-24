@@ -1,8 +1,9 @@
 import { metrics, weeklyValue, pairWeeks, summarize, change } from './model.js';
 import { createTrend } from './trend.js';
+import { showCore } from './core.js';
 
 const byId = id => document.getElementById(id);
-const groupInput = byId('scope'), metricInput = byId('metric');
+const groupInput = byId('scope'), metricInput = byId('metric'), ageInput = byId('age');
 const fmt = (n, places = 1) => n === null ? '—' : n.toLocaleString('zh-TW', {
   minimumFractionDigits:places, maximumFractionDigits:places
 });
@@ -20,7 +21,20 @@ const el = (tag, text, cls) => {
   return node;
 };
 const metricName = key => metrics.find(([id]) => id === key)[1];
-let source;
+let source, allAges, ages, core;
+const sources = new Map();
+function ageSource(age) {
+  if (age < 0) return allAges;
+  if (!sources.has(age)) {
+    const weeks = allAges.weeks.map(w => ({...w, rows:ages.weeks[w.date].map(group => {
+      const row = [...group[age]];
+      if (age === 0) row[allAges.fields.indexOf('sunday')] += row[allAges.fields.indexOf('childrenSundaySeparate')];
+      return row;
+    })}));
+    sources.set(age,{...allAges,weeks});
+  }
+  return sources.get(age);
+}
 const updateTrend = createTrend(byId('trend-plot'), byId('trend-week'), byId('trend-values'));
 
 function results(group, key) {
@@ -118,7 +132,7 @@ function showWeekly(group,key,pair) {
     }));
     return {week:w.week, samples};
   });
-  updateTrend(trendWeeks, unit(key), source.groups[group] + ' ' + metricName(key));
+  updateTrend(trendWeeks, unit(key), source.groups[group] + ' ' + ageInput.selectedOptions[0].text + ' ' + metricName(key));
   const rows = older.map((w,index) => {
     const cells = [w.week+' 週'];
     [w,newer.get(w.week)].forEach((item,i) => {
@@ -146,43 +160,53 @@ function showGroups(key,group) {
   byId('groups').replaceChildren(table);
 }
 function render() {
-  const group = Number(groupInput.value), key = metricInput.value;
-  const pair = results(group,key), label = source.groups[group];
+  const group = Number(groupInput.value), key = metricInput.value, age = Number(ageInput.value);
+  source = ageSource(age);
+  const pair = results(group,key), label = source.groups[group] + (age < 0 ? '' : ' · ' + ages.roles[age]);
+  showCore(core,source.groups,ages.roles,group,age,label);
   byId('overview').textContent = label + ' · 八項總覽';
   byId('detail-title').textContent = metricName(key) + ' · 逐週折線圖';
   byId('trend-note').textContent = label + '｜' + (key === 'baptism' ? '每點為當週受浸人數，期間合計採全部同期週。' :
     key === 'sunday' ? '每點為當週主日人數。兩年各有 ' + pair[0].compared + ' 個同期週，各剔除最高、最低各兩週後，以 ' + pair[0].count + ' 週計算平均。' :
     '每點為當週' + (key === 'home' ? '出訪＋受訪人次' : '人數') + '，週平均採全部 ' + pair[0].compared + ' 個同期週。');
+  if (key === 'sunday' && age === 0) byId('trend-note').append(' 兒童人數包含原站另列的兒童福音朋友。');
   byId('marker-key').hidden = key !== 'sunday';
   byId('month-title').textContent = metricName(key) + ' · 月份比較';
   byId('detail-note').textContent = label + '｜' + measure(key) + '（' + unit(key) + '）。' +
     (key === 'sunday' ? '先按整段期間剔除四週，再以各月保留週計算平均。' :
      key === 'baptism' ? '各月加總當週受浸人數。' : '每月以納入的週數計算平均。');
-  byId('groups-title').textContent = metricName(key) + ' · 八組比較';
+  byId('groups-title').textContent = metricName(key) + ' · ' + (age < 0 ? '' : ages.roles[age]+' · ') + '八組比較';
   byId('groups-note').textContent = measure(key) + '（' + unit(key) + '）' +
     (key === 'sunday' ? '。各大組按自己的出席剔除四週。' : '。');
   showCards(group); showMonths(pair,key); showWeekly(group,key,pair); showGroups(key,group);
   const url = new URL(location.href);
   url.searchParams.set('group',String(group)); url.searchParams.set('metric',key);
+  if (age >= 0) url.searchParams.set('age',String(age)); else url.searchParams.delete('age');
   history.replaceState(null,'',url);
 }
 async function start() {
-  const response = await fetch('weekly.json');
-  if (!response.ok) throw new Error('report');
-  source = await response.json();
+  [allAges,ages,core] = await Promise.all(['weekly.json','ages.json','core.json'].map(async name => {
+    const response = await fetch(name);
+    if (!response.ok) throw new Error('report');
+    return response.json();
+  }));
+  source = allAges;
   source.groups.forEach((label,i) => groupInput.options[i] = new Option(label,String(i)));
   for (const [key,label] of metrics) metricInput.add(new Option(label,key));
   const params = new URLSearchParams(location.search);
+  ageInput.replaceChildren(new Option('全部年齡層','-1'),...ages.roles.map((label,i)=>new Option(label,String(i))));
+  ageInput.value = /^[0-6]$/.test(params.get('age')) ? params.get('age') : '-1';
   groupInput.value = /^[0-8]$/.test(params.get('group')) ? params.get('group') : '0';
   metricInput.value = metrics.some(([key]) => key === params.get('metric')) ? params.get('metric') : 'sunday';
   const [a,b] = pairWeeks(source,0,'sunday');
   byId('coverage').textContent = '同期各 ' + a.length + ' 週｜2025/' + md(a[0].date) + '–' + md(a.at(-1).date) +
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
-  groupInput.disabled = false;
-  for (const select of [groupInput,metricInput]) select.addEventListener('change',render);
+  groupInput.disabled = false; ageInput.disabled = false;
+  for (const select of [groupInput,metricInput,ageInput]) select.addEventListener('change',render);
   render();
   byId('status').hidden = true; byId('report').hidden = false;
   if (location.hash === '#weekly-trend') requestAnimationFrame(() => byId('weekly-trend').scrollIntoView());
+  if (location.hash === '#core') requestAnimationFrame(() => byId('core').scrollIntoView());
 }
 start().catch(() => { byId('status').textContent = '週報載入失敗，請重新整理頁面。'; });
