@@ -1,17 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pairWeeks, summarize, change } from '../public/sep-dec-2025-2026/model.js';
-import { coreCategory } from '../public/sep-dec-2025-2026/core.js';
+import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
+import { selectedItems } from '../public/sep-dec-2025-2026/profiles.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
 
-test('75% across all three meetings includes the boundary and separates changes from absence', () => {
-  const edge=[16,4,16], below=[15,4,16], none=[0,0,0];
-  assert.equal(coreCategory(below,edge,36),0);
-  assert.equal(coreCategory(edge,[12,12,12],36),1);
-  assert.equal(coreCategory(edge,below,36),2);
-  assert.equal(coreCategory(edge,none,36),2);
-  assert.equal(coreCategory(none,below,36),-1);
+test('70% across 16 paired weeks requires 34 of 48 attendance opportunities', () => {
+  const threshold=coreThreshold(16), edge=[16,2,16], below=[15,2,16], none=[0,0,0];
+  assert.equal(threshold,34);
+  assert.equal(coreCategory(below,edge,threshold),0);
+  assert.equal(coreCategory(edge,[12,12,12],threshold),1);
+  assert.equal(coreCategory(edge,below,threshold),2);
+  assert.equal(coreCategory(edge,none,threshold),2);
+  assert.equal(coreCategory(none,below,threshold),-1);
+});
+test('multiple report items survive link sharing, including an explicitly empty selection', () => {
+  assert.deepEqual(selectedItems(null,'gospel'),['gospel']);
+  assert.deepEqual(selectedItems('','sunday'),[]);
+  assert.deepEqual(selectedItems('core,prayer,invalid,prayer','sunday'),['prayer','core']);
 });
 
 test('Sunday removes four distinct weeks even with ties and uses retained weeks for month averages', () => {

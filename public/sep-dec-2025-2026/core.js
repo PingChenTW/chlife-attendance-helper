@@ -1,6 +1,7 @@
 const labels = ['2026 新增','穩定','2026 消失'];
 const descriptions = ['2025 未達標、2026 達標','兩年皆達標','2025 達標、2026 未達標'];
 const total = counts => counts.reduce((sum,n) => sum+n,0);
+export const coreThreshold = weeks => Math.ceil(weeks*3*70/100);
 const node = (tag,text,cls) => {
   const item=document.createElement(tag);
   if (text !== undefined) item.textContent=text;
@@ -29,7 +30,7 @@ export function showCore(data,groups,roles,group,age,scope) {
   const filter=group+'/'+age;
   if (previousFilter===filter) return;
   previousFilter=filter;
-  const possible=data.weeks.length*3, threshold=Math.ceil(possible*.75);
+  const possible=data.weeks.length*3, threshold=coreThreshold(data.weeks.length);
   const cohorts=[[],[],[]];
   for (const p of data.people) {
     if ((group && p.group!==group) || (age>=0 && p.age!==age)) continue;
@@ -38,7 +39,7 @@ export function showCore(data,groups,roles,group,age,scope) {
   }
   const [added,stable,lost]=cohorts.map(c=>c.length);
   document.getElementById('core-title').textContent=scope+' · 中幹總覽';
-  document.getElementById('core-rule').textContent='每年 '+data.weeks.length+' 週 × 3 項聚會，共 '+possible+' 次。主日、禱告、小排合計達 '+threshold+' 次（75%）即為中幹。先按原始姓名合併，同週同項只計一次，再遮名顯示。';
+  document.getElementById('core-rule').textContent='兩年各取 9–12 月同期 '+data.weeks.length+' 週 × 3 項聚會，共 '+possible+' 次。中幹門檻為 70%，主日、禱告、小排合計至少 '+threshold+' 次。這裡的「穩定」指兩年同期皆達標。';
   const counts=document.getElementById('core-counts');
   counts.replaceChildren(...[[2025,stable+lost],[2026,stable+added]].map(([year,n])=>{
     const box=node('div');box.append(node('small',year+' 年中幹'),node('strong',n+' 人'));return box;

@@ -48,6 +48,27 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 #core-breakdown-tables caption { text-align:left; margin:.6rem 0; font-weight:700 }
 #core-breakdown-tables td,#core-breakdown-tables th { padding-inline:.2rem }
 .coverage,#status { margin: 1.25rem 0 1.7rem; padding: .75rem 1rem; background: #e8ede3; border-left: 3px solid #7e947f; color: #354e41; font-size: .92rem }
+#item-picker { margin:1rem 0 .35rem; padding:0; border:0 }
+#item-picker legend { padding:0; margin-bottom:.5rem; font-weight:650 }
+#item-options { display:flex; flex-wrap:wrap; gap:.45rem }
+#item-options label { display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; min-height:44px; padding:.45rem .75rem; border:1px solid #9aaca0; border-radius:.45rem; background:#fffefa; font-size:1rem }
+#item-options label:has(:checked) { color:#124c40; border-color:#24786a; background:#e3efe6 }
+#item-options input { width:1.1rem; height:1.1rem; accent-color:#24786a }
+#selection-status,.profile-scope { color:var(--muted); font-size:.88rem }
+#profiles { margin-bottom:1.5rem }
+.profile h3 { font-size:1.55rem } .profile h4 { font-size:1.05rem; margin:1.1rem 0 .4rem }
+.profile-totals { display:flex; flex-wrap:wrap; column-gap:1.2rem }
+.profile .hint { margin:.35rem 0 .7rem }
+.age-chart { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:.45rem }
+.age-band { background:#f4f4eb; border-radius:.35rem; padding:.5rem .65rem }
+.age-band.active-age { outline:2px solid var(--new); outline-offset:-2px }
+.age-band h5 { margin:0 0 .15rem; font-size:1rem }
+.age-line { display:grid; grid-template-columns:auto minmax(12px,1fr) auto; align-items:center; gap:.1rem .4rem; font-size:.9rem }
+.age-line .frequency { grid-column:3; justify-self:end; color:var(--muted); line-height:1.1; margin-bottom:.2rem }
+.change-bands { display:grid; gap:.3rem } .change-bands details { margin:0 }
+.change-bands summary { display:list-item; font-size:.95rem } .change-bands summary b { float:right; font-weight:650 }
+.change-bands ul { display:flex; flex-wrap:wrap; gap:.35rem 1rem; padding:0; margin:.45rem 0; list-style:none }
+.profile>a { display:inline-block; margin-top:.7rem; color:var(--new) }
 .section-heading { align-items: center }
 .legend { display: flex; gap: 1rem; font-size: .85rem; font-weight: 650 }
 .legend span::before { content: ''; display: inline-block; width: .85rem; height: .53rem; background: var(--old); margin-right: .35rem; border-radius: 2px }

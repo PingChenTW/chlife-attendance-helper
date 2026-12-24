@@ -15,12 +15,17 @@
   <p id="status" role="status">正在讀取正式週報…</p><noscript>請啟用 JavaScript 以查看分組統計。</noscript>
   <div id="report" hidden>
     <p class="coverage" id="coverage"></p>
+    <section id="profiles" aria-labelledby="profile-title">
+      <h2 id="profile-title">9–12 月參加者比較</h2>
+      <fieldset id="item-picker"><legend>勾選要比較的項目，可複選</legend><div id="item-options"></div></fieldset>
+      <p id="selection-status" role="status"></p><div id="profiles-body"></div>
+    </section>
     <section class="panel core-panel" id="core" aria-labelledby="core-title"><h2 id="core-title">中幹總覽</h2>
       <p class="hint" id="core-rule"></p><div id="core-counts"></div><div id="core-lists"></div>
       <details id="core-breakdown"><summary>查看各大組與年齡層的中幹人數</summary><div id="core-breakdown-tables"></div></details>
     </section>
     <section aria-labelledby="overview"><div class="section-heading"><h2 id="overview"></h2><div class="legend"><span>2025</span><span>2026</span></div></div>
-      <p class="hint">點選項目可查看逐週折線、月份及八組比較。只有主日平均剔除四週，其餘項目採全部同期週。增減率以 2025 年同期為基準。</p>
+      <p class="hint">點選項目可查看逐週折線、月份及八組比較。主日週平均剔除最高及最低各兩週。增減率以 2025 年同期為基準。</p>
       <div class="cards" id="cards"></div>
     </section>
     <section class="panel" id="detail" aria-labelledby="detail-title">
@@ -47,6 +52,8 @@
       <li>查看兒童時，兒童主日包括原站另列的學齡前及國小福音朋友。全部年齡層沿用原週報「主日」欄。選定年齡層後，主日依該層人數重算應剔除的週次。</li>
       <li>中幹採兩年第 36–51 週的實際出席名單，主日含兒童。以原始姓名合併同名及已確認換區的紀錄，每人每週每項最多一次，再將姓名中間以「○」遮蔽。原始姓名不同者可能顯示相同遮名。</li>
       <li>中幹只歸入一個大組。取最近有出席年度中三項出席次數最多的大組，同數取較晚出席的大組，再同數取組號較小者。年齡層取該組最後出席週的原站身分。各大組及年齡層可加回全召會。</li>
+      <li>九項參加者比較都採同一段 9–12 月配對週。每項依原始姓名合併，同週同項最多一次。家聚會的出訪、受訪分別計次，兩者的人數取聯集。受浸按當週受浸紀錄計次。主日含兒童，個人次數包含全部配對週。</li>
+      <li>各項人數都按最近有參加那一年的主要大組歸戶，避免換區造成重算。年齡分布按各年度主要大組最後出席週的身分；增減分類及中幹遮名名單按最近參加年度的身分。跨年身分改變時，兩種表格的分齡人數會有差異。</li>
       <li>受浸採原站「當週受浸」逐週加總。生命讀經在 2025 年本期的原站週報為零，故只列人數差，沒有可計算的增減率。</li>
       <li>資料取自<a href="https://www.chlife-stat.org/reports" rel="noreferrer">召會生活人數統計系統的正式週報</a>。原站補登可能影響往後查詢結果。</li></ul>
     </details></footer>

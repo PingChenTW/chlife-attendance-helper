@@ -1,6 +1,7 @@
 import { metrics, weeklyValue, pairWeeks, summarize, change } from './model.js';
 import { createTrend } from './trend.js';
 import { showCore } from './core.js';
+import { profileItems, selectedItems, renderProfiles } from './profiles.js';
 
 const byId = id => document.getElementById(id);
 const groupInput = byId('scope'), metricInput = byId('metric'), ageInput = byId('age');
@@ -21,7 +22,7 @@ const el = (tag, text, cls) => {
   return node;
 };
 const metricName = key => metrics.find(([id]) => id === key)[1];
-let source, allAges, ages, core;
+let source, allAges, ages, core, profiles, chosen;
 const sources = new Map();
 function ageSource(age) {
   if (age < 0) return allAges;
@@ -75,6 +76,7 @@ function showCards(group) {
       bars([a,b],key,Math.max(a ?? 0,b ?? 0),true), deltaLabel(a,b,key));
     button.addEventListener('click', () => {
       metricInput.value = key;
+      if (!chosen.includes(key)) chosen.push(key);
       render();
       byId('detail-title').focus({preventScroll:true});
       byId('detail').scrollIntoView({block:'start'});
@@ -163,8 +165,11 @@ function render() {
   const group = Number(groupInput.value), key = metricInput.value, age = Number(ageInput.value);
   source = ageSource(age);
   const pair = results(group,key), label = source.groups[group] + (age < 0 ? '' : ' · ' + ages.roles[age]);
+  renderProfiles(profiles,chosen,group,age,source.groups,ages.roles);
+  for (const input of byId('item-options').querySelectorAll('input')) input.checked=chosen.includes(input.value);
+  byId('core').hidden=!chosen.includes('core');
   showCore(core,source.groups,ages.roles,group,age,label);
-  byId('overview').textContent = label + ' · 八項總覽';
+  byId('overview').textContent = label + ' · 八項週報';
   byId('detail-title').textContent = metricName(key) + ' · 逐週折線圖';
   byId('trend-note').textContent = label + '｜' + (key === 'baptism' ? '每點為當週受浸人數，期間合計採全部同期週。' :
     key === 'sunday' ? '每點為當週主日人數。兩年各有 ' + pair[0].compared + ' 個同期週，各剔除最高、最低各兩週後，以 ' + pair[0].count + ' 週計算平均。' :
@@ -181,11 +186,12 @@ function render() {
   showCards(group); showMonths(pair,key); showWeekly(group,key,pair); showGroups(key,group);
   const url = new URL(location.href);
   url.searchParams.set('group',String(group)); url.searchParams.set('metric',key);
+  url.searchParams.set('items',chosen.join(','));
   if (age >= 0) url.searchParams.set('age',String(age)); else url.searchParams.delete('age');
   history.replaceState(null,'',url);
 }
 async function start() {
-  [allAges,ages,core] = await Promise.all(['weekly.json','ages.json','core.json'].map(async name => {
+  [allAges,ages,core,profiles] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json'].map(async name => {
     const response = await fetch(name);
     if (!response.ok) throw new Error('report');
     return response.json();
@@ -198,15 +204,32 @@ async function start() {
   ageInput.value = /^[0-6]$/.test(params.get('age')) ? params.get('age') : '-1';
   groupInput.value = /^[0-8]$/.test(params.get('group')) ? params.get('group') : '0';
   metricInput.value = metrics.some(([key]) => key === params.get('metric')) ? params.get('metric') : 'sunday';
+  chosen=selectedItems(params.get('items'),location.hash==='#core'?'core':metricInput.value);
+  if (location.hash==='#core' && !chosen.includes('core')) chosen.push('core');
+  for (const [id,caption] of profileItems) {
+    const label=el('label'),input=el('input');input.type='checkbox';input.value=id;
+    label.append(input,el('span',caption));byId('item-options').append(label);
+    input.addEventListener('change',()=>{
+      chosen=Array.from(byId('item-options').querySelectorAll(':checked'),box=>box.value);
+      if (input.checked && id!=='core') metricInput.value=id;
+      if (id==='core' && !input.checked && location.hash==='#core') history.replaceState(null,'',location.pathname+location.search+'#profiles');
+      render();
+    });
+  }
   const [a,b] = pairWeeks(source,0,'sunday');
   byId('coverage').textContent = '同期各 ' + a.length + ' 週｜2025/' + md(a[0].date) + '–' + md(a.at(-1).date) +
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
   groupInput.disabled = false; ageInput.disabled = false;
-  for (const select of [groupInput,metricInput,ageInput]) select.addEventListener('change',render);
+  for (const select of [groupInput,ageInput]) select.addEventListener('change',render);
+  metricInput.addEventListener('change',()=>{
+    if (!chosen.includes(metricInput.value)) chosen.push(metricInput.value);
+    render();
+  });
   render();
   byId('status').hidden = true; byId('report').hidden = false;
   if (location.hash === '#weekly-trend') requestAnimationFrame(() => byId('weekly-trend').scrollIntoView());
   if (location.hash === '#core') requestAnimationFrame(() => byId('core').scrollIntoView());
+  if (location.hash === '#profiles') requestAnimationFrame(() => byId('profiles').scrollIntoView());
 }
 start().catch(() => { byId('status').textContent = '週報載入失敗，請重新整理頁面。'; });

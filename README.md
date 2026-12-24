@@ -1,5 +1,7 @@
 # 一起點名
 
+[9–12 月參加者比較](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#profiles)可複選九項，並排查看兩期各年齡層人數、占比及合計次數。個人增減按兩期次數差分五類，中幹以 16 週三項合計至少 34 次為門檻。
+
 [中幹總覽](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#core)以兩年同期三項出席合計比較新增、穩定、消失，可展開遮名名單與次數。全召會和各大組的週報也可按六個年齡層檢視。
 
 [新竹市召會 9–12 月人數統計](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)可比較 2025、2026 年全召會及八大組的八項週報數字。逐週折線可點選週次查看兩年的原始數字，主日以菱形標出計算平均時剔除的週次。
