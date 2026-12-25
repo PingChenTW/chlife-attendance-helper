@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pairWeeks, summarize, agePeriod, change } from '../public/sep-dec-2025-2026/model.js';
 import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
-import { selectedItems, changeBandsFor } from '../public/sep-dec-2025-2026/profiles.js';
+import { selectedItems, changeBandFor } from '../public/sep-dec-2025-2026/profiles.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
 
@@ -21,15 +21,15 @@ test('multiple report items survive link sharing, including an explicitly empty 
   assert.deepEqual(selectedItems('core,prayer,invalid,prayer','sunday'),['prayer','core']);
 });
 
-test('attendance cohorts include each qualifying person and allow overlapping labels', () => {
+test('assign each merged attendance record to at most one cohort', () => {
   const cases=[
-    [0,0,[]], [1,1,[]], [0,2,[]], [1,3,[]], [0,3,['new','more']], [1,4,['new','more']],
-    [2,4,[]], [2,5,['more']], [10,10,[]], [10,11,[]], [11,11,['steady']],
-    [11,13,['steady']], [11,14,['more','steady']], [16,11,['steady','less']],
-    [10,6,[]], [10,5,['less']], [1,0,[]], [4,0,[]], [5,0,['less']], [5,1,[]]
+    [0,0,null], [1,1,null], [0,2,null], [1,3,null], [0,3,'new'], [1,4,'new'],
+    [2,4,null], [2,5,'more'], [10,10,null], [10,11,null], [11,11,'steady'],
+    [11,13,'steady'], [11,14,'more'], [15,11,'steady'], [16,11,'less'],
+    [10,6,null], [10,5,'less'], [1,0,null], [4,0,null], [5,0,'less'], [5,1,null]
   ];
   for (const [before,after,expected] of cases) {
-    assert.deepEqual(changeBandsFor(before,after),expected,`${before} → ${after}`);
+    assert.equal(changeBandFor(before,after),expected,`${before} → ${after}`);
   }
 });
 

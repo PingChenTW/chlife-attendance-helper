@@ -4,8 +4,8 @@ export const profileItems = [...metrics, ['core','中幹']];
 const minimumIncrease = 3;
 const changeBands = [
   ['new','新人或恢復',`2025 年同期出席 0 或 1 次，且 2026 年多來至少 ${minimumIncrease} 次。`,'up'],
-  ['more','2026 出席增加',`比 2025 年同期多來至少 ${minimumIncrease} 次。`,'up'],
-  ['steady','堅定持續','2025、2026 年同期各有 11 次以上。','flat'],
+  ['more','2026 出席增加',`2025 年同期至少 2 次，且 2026 年多來至少 ${minimumIncrease} 次。`,'up'],
+  ['steady','堅定持續','兩年同期各至少 11 次，且次數變化介於少 4 次到多 2 次之間。','flat'],
   ['less','2026 出席減少','2025 年同期至少 5 次，且 2026 年比去年少至少 5 次。','down']
 ];
 const format = (n,places=0) => n===null?'—':n.toLocaleString('zh-TW',{minimumFractionDigits:places,maximumFractionDigits:places});
@@ -42,15 +42,11 @@ function ageChart(distribution,roles,metric) {
   }
   return chart;
 }
-export function changeBandsFor(before,after) {
-  const bands=[];
-  if (after-before>=minimumIncrease) {
-    if (before<=1) bands.push('new');
-    bands.push('more');
-  }
-  if (before>=11 && after>=11) bands.push('steady');
-  if (before-after>=5) bands.push('less');
-  return bands;
+export function changeBandFor(before,after) {
+  if (after-before>=minimumIncrease) return before<=1 ? 'new' : 'more';
+  if (before-after>=5) return 'less';
+  if (before>=11 && after>=11) return 'steady';
+  return null;
 }
 function personRow(person, roles, metric) {
   const [before,after]=person.counts;
@@ -71,7 +67,8 @@ function changeDetails(people,roles,metric) {
   const box=element('div',undefined,'change-bands');
   const bands=new Map(changeBands.map(([id])=>[id,[]]));
   for (const person of people) {
-    for (const id of changeBandsFor(...person.counts)) bands.get(id).push(person);
+    const id=changeBandFor(...person.counts);
+    if (id) bands.get(id).push(person);
   }
   for (const [id,label,rule,color] of changeBands) {
     const members=bands.get(id);
