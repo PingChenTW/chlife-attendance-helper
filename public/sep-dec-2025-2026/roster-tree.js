@@ -77,7 +77,9 @@ export function renderRosterTree(tree,bands,groupNames,openGroups,makeList,{coll
           const title=label+'（'+members.length+' 人）';
           if (collapsibleCategories) {
             const summary=el('summary','roster-category');
-            summary.append(el('strong','roster-label '+color,title));
+            const action=el('span','roster-action');
+            action.setAttribute('aria-hidden','true');
+            summary.append(el('strong','roster-label '+color,title),action);
             section.append(summary);
           } else section.append(el('h4',color,title));
           section.append(makeList(members,id));

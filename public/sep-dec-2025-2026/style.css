@@ -80,6 +80,9 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .roster-names { border-left:3px solid var(--line); padding:.1rem .55rem .6rem; margin-left:.45rem }
 .roster-names h4 { margin:.6rem 0 .2rem }
 .roster-category { display:flex; align-items:center; font-size:1.05rem }
+.roster-action { margin-inline-start:auto; padding-inline:.45rem; color:var(--muted); font-size:.85rem }
+.roster-category .roster-action::before { content:'展開' }
+details[open]>.roster-category .roster-action::before { content:'收合' }
 @media(max-width:420px) {
   .roster-row { grid-template-columns:minmax(5rem,1.65fr) repeat(var(--bands),minmax(0,1fr)); padding-inline:.2rem }
   .roster-columns { font-size:.78rem }
