@@ -5,7 +5,7 @@ const changeBands = [
   ['new','新人或恢復','2025 年 0 或 1 次，2026 年比去年多。','up'],
   ['more','2026 出席增加','比 2025 年同期多 5 次以上。','up'],
   ['steady','堅定持續','2025、2026 年同期各有 11 次以上。','flat'],
-  ['less','2026 出席減少','比 2025 年同期少 5 次以上，或去年有紀錄、今年降至 0 次。','down']
+  ['less','2026 出席減少','2025 年同期至少 5 次，且 2026 年比去年少至少 5 次。','down']
 ];
 const format = (n,places=0) => n===null?'—':n.toLocaleString('zh-TW',{minimumFractionDigits:places,maximumFractionDigits:places});
 const share = (n,denominator) => denominator ? (100*n/denominator).toFixed(1)+'%' : '—';
@@ -46,7 +46,7 @@ export function changeBandsFor(before,after) {
   if (before<=1 && after>before) bands.push('new');
   if (after-before>=5) bands.push('more');
   if (before>=11 && after>=11) bands.push('steady');
-  if (before-after>=5 || (before>0 && after===0)) bands.push('less');
+  if (before-after>=5) bands.push('less');
   return bands;
 }
 function personRow(person, roles, metric) {

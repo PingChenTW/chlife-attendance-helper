@@ -53,7 +53,7 @@ export function showCore(data,groups,roles,group) {
   if (review.length) {
     const details=node('details');
     details.append(node('summary','未具名達標紀錄'),
-      node('p','這些點名使用訪客等代稱，另列供查閱。','hint'));
+      node('p','這些點名使用其他代稱，另列供查閱。','hint'));
     const list=node('ul',undefined,'core-people');
     for (const p of review) list.append(personCard(p,groups,roles,possible));
     details.append(list); lists.append(details);
