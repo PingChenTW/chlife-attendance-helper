@@ -1,5 +1,7 @@
 # AI／工程師交接指南
 
+9–12 月主畫面以九張可複選的總覽卡統一控制四區。`#weekly-trend`、`#group-comparison`、`#age-distribution`、`#people-change` 分別連到逐週折線、八組比較、年齡分布及人位增減。`#profiles` 回到總覽。`#core` 會選取中幹並直達最末的遮名名單。舊連結的 `metric` 可還原單項，`items` 可還原多項。
+
 9–12 月頁首可同時勾選八個週報項目與中幹。`items=sunday,prayer,core` 還原複選，`#profiles` 直達參加者比較，`#core` 直達中幹遮名名單。`profiles.json` 只保存項目、大組及年齡層的彙總。`ages.json` 保存分群組週報。`core.json` 只含 W36–W51 至少一期達 70%（34／48 次）的遮名紀錄。次數順序為主日、禱告、小排。`age=0` 至 `6` 依序對應年齡選單。
 
 9–12 月專頁的 `#weekly-trend` 可直達所選大組與項目的逐週折線。圖與逐週表共用同一批週報值，主日剔除週在圖上用菱形標出。

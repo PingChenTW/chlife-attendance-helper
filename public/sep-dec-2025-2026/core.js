@@ -38,7 +38,7 @@ export function showCore(data,groups,roles,group,age,scope) {
     if (category>=0) cohorts[category].push(p);
   }
   const [added,stable,lost]=cohorts.map(c=>c.length);
-  document.getElementById('core-title').textContent=scope+' · 中幹總覽';
+  document.getElementById('core-title').textContent=scope+' · 中幹名單';
   document.getElementById('core-rule').textContent='兩年各取 9–12 月同期 '+data.weeks.length+' 週 × 3 項聚會，共 '+possible+' 次。中幹門檻為 70%，主日、禱告、小排合計至少 '+threshold+' 次。這裡的「穩定」指兩年同期皆達標。';
   const counts=document.getElementById('core-counts');
   counts.replaceChildren(...[[2025,stable+lost],[2026,stable+added]].map(([year,n])=>{

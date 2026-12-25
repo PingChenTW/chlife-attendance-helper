@@ -56,30 +56,37 @@ function changeDetails(rows,roles,age) {
   }
   return {box,total};
 }
+function profilePanel(id,name,scope) {
+  const panel=element('article',undefined,'panel profile');
+  panel.dataset.metric=id;
+  const heading=element('div',undefined,'section-heading');
+  heading.append(element('h3',name),element('span',scope+' · 9–12 月同期','profile-scope'));
+  panel.append(heading);
+  return panel;
+}
+
 export function renderProfiles(data, chosen, group, age, groups, roles) {
-  const cards=[];
+  const ages=[], changes=[];
   for (const [id,name] of profileItems) {
     if (!chosen.includes(id)) continue;
-    const rows=data[id][group],title=element('h3',name);
-    const panel=element('article',undefined,'panel profile');
-    panel.dataset.metric=id;
-    const heading=element('div',undefined,'section-heading');
-    heading.append(title,element('span',groups[group]+' · 9–12 月同期','profile-scope'));
-    panel.append(heading,element('h4',id==='core'?'達標中幹的年齡分布':'參加者的年齡分布'));
+    const rows=data[id][group], scope=groups[group];
+    const agePanel=profilePanel(id,name,scope);
     const counts=element('p',undefined,'profile-totals');
     for (const y of [0,1]) counts.append(element('b',(2025+y)+' 同期　'+format(sum(rows,y))+' 人'));
-    panel.append(counts,element('p','長條比同期人數，括號為當年同期占比。次數為該年齡層同期合計。','hint'),ageChart(rows,roles,age));
-    panel.append(element('h4','個人'+(id==='baptism'?'受浸紀錄':'出席次數')+'增減'));
-    const changes=changeDetails(rows,roles,age);
-    panel.append(element('p',(age<0?'全部年齡層':roles[age])+'共 '+format(changes.total)+' 人。'+
-      (id==='core'?'納入任一年達 70% 者，比較兩年主日、禱告、小排實際合計次數。':
-       id==='baptism'?'納入任一年有受浸紀錄者，按兩期登錄次數相減。差 1 次亦落在 ±5 次內。':
-       '納入任一年有出席者，以 2026 次數減 2025 次數。')+' 展開分類可看各年齡層人數。','hint'),changes.box);
+    agePanel.append(counts,element('p','長條比較人數，括號為該年同期占比。次數為該年齡層同期合計。','hint'),ageChart(rows,roles,age));
+    ages.push(agePanel);
+
+    const changePanel=profilePanel(id,name,scope);
+    const {box,total}=changeDetails(rows,roles,age);
+    changePanel.append(element('p',(age<0?'全部年齡層':roles[age])+'共 '+format(total)+' 人。'+
+      (id==='core'?'納入任一期達 70% 者，比較兩期主日、禱告、小排合計次數。':
+       id==='baptism'?'以兩期受浸登錄次數相減。差 1 次也列入 ±5 次。':
+       '納入任一期有出席者，以 2026 次數減 2025 次數。')+' 展開分類可看各年齡層。','hint'),box);
     if (id==='core') {
-      const link=element('a','查看中幹新增、持續達標及退出名單');link.href='#core';panel.append(link);
+      const link=element('a','查看中幹新增、持續達標及退出名單');link.href='#core';changePanel.append(link);
     }
-    cards.push(panel);
+    changes.push(changePanel);
   }
-  document.getElementById('profiles-body').replaceChildren(...cards);
-  document.getElementById('selection-status').textContent=cards.length?'已選 '+cards.length+' 項':'請勾選至少一項以顯示比較。';
+  document.getElementById('age-panels').replaceChildren(...ages);
+  document.getElementById('change-panels').replaceChildren(...changes);
 }

@@ -15,34 +15,40 @@
   <p id="status" role="status">正在讀取正式週報…</p><noscript>請啟用 JavaScript 以查看分組統計。</noscript>
   <div id="report" hidden>
     <p class="coverage" id="coverage"></p>
-    <section id="profiles" aria-labelledby="profile-title">
-      <h2 id="profile-title">9–12 月參加者比較</h2>
-      <fieldset id="item-picker"><legend>勾選要比較的項目，可複選</legend><div id="item-options"></div></fieldset>
-      <p id="selection-status" role="status"></p><div id="profiles-body"></div>
+    <section id="profiles" aria-labelledby="overview">
+      <div class="section-heading"><h2 id="overview">全召會 · 九項總覽</h2><div class="legend"><span>2025</span><span>2026</span></div></div>
+      <fieldset id="item-picker"><legend>勾選項目，比較兩年 9–12 月同期資料（可複選）</legend>
+        <div class="cards" id="cards"></div></fieldset>
+      <p id="selection-status" role="status"></p>
+      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人位增減</a></nav>
     </section>
-    <section class="panel core-panel" id="core" aria-labelledby="core-title"><h2 id="core-title">中幹總覽</h2>
+    <section class="chapter" id="weekly-trend" aria-labelledby="trend-title">
+      <h2 id="trend-title">各項 · 逐週折線圖</h2><div id="trend-panels"></div>
+    </section>
+    <section class="chapter" id="group-comparison" aria-labelledby="groups-title">
+      <h2 id="groups-title">各項 · 八組比較</h2><div id="group-panels"></div>
+    </section>
+    <section class="chapter" id="age-distribution" aria-labelledby="age-title">
+      <h2 id="age-title">各項 · 年齡分布</h2><div id="age-panels"></div>
+    </section>
+    <section class="chapter" id="people-change" aria-labelledby="change-title">
+      <h2 id="change-title">各項 · 人位增減</h2><div id="change-panels"></div>
+    <article class="panel core-panel" id="core" aria-labelledby="core-title"><h3 id="core-title">中幹名單</h3>
       <p class="hint" id="core-rule"></p><div id="core-counts"></div><div id="core-lists"></div>
       <details id="core-breakdown"><summary>查看各大組與年齡層的中幹人數</summary><div id="core-breakdown-tables"></div></details>
+    </article>
     </section>
-    <section aria-labelledby="overview"><div class="section-heading"><h2 id="overview"></h2><div class="legend"><span>2025</span><span>2026</span></div></div>
-      <p class="hint">點選項目可查看逐週折線、月份及八組比較。主日週平均剔除最高及最低各兩週。增減率以 2025 年同期為基準。</p>
-      <div class="cards" id="cards"></div>
-    </section>
-    <section class="panel" id="detail" aria-labelledby="detail-title">
-      <div class="section-heading" id="weekly-trend"><h2 id="detail-title" tabindex="-1">逐週折線圖</h2>
-        <label class="metric-label" for="metric">統計項目<select id="metric"></select></label></div>
-      <p class="hint" id="trend-note"></p>
-      <div class="trend-legend"><span>2025</span><span>2026</span><span id="marker-key" hidden>◇ 主日平均剔除週</span></div>
-      <div id="trend-plot"></div>
-      <div class="trend-inspect"><label for="trend-week">查看週次<select id="trend-week"></select></label><div id="trend-values" aria-live="polite"></div></div>
-      <h3 class="month-title" id="month-title">月份比較</h3>
-      <p class="hint" id="detail-note"></p>
-      <div class="months" id="months"></div>
-      <details id="trim"><summary>查看主日剔除的四週</summary><div class="trim-years" id="trim-weeks"></div></details>
-      <details><summary>查看逐週原始人數</summary><div id="weekly"></div></details>
-    </section>
-    <section class="panel" aria-labelledby="groups-title"><h2 id="groups-title">八組比較</h2>
-      <p class="hint" id="groups-note"></p><div id="groups"></div></section>
+    <template id="trend-template">
+      <article class="panel weekly-panel">
+        <h3 class="metric-title"></h3><p class="trend-note hint"></p>
+        <div class="trend-legend"><span>2025</span><span>2026</span><span class="marker-key" hidden>◇ 主日平均剔除週</span></div>
+        <div class="trend-plot"></div>
+        <div class="trend-inspect"><label>查看週次<select class="trend-week"></select></label><div class="trend-values" aria-live="polite"></div></div>
+        <details><summary>查看月份比較</summary><p class="month-note hint"></p><div class="months"></div></details>
+        <details class="trim" hidden><summary>查看主日剔除的四週</summary><div class="trim-years"></div></details>
+        <details><summary>查看逐週原始人數</summary><div class="weekly-table"></div></details>
+      </article>
+    </template>
     <footer><details><summary>統計口徑與資料來源</summary>
       <ul><li>以正式週報週一至主日為一週，按主日日期歸月。比較時只採兩年都有數字的相同週次。</li>
       <li>主日採原站「主日」欄。原站另列於「童」欄的學齡前及國小福音朋友兒童，未計入此欄。</li>
