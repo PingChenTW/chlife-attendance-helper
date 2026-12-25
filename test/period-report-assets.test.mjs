@@ -10,10 +10,11 @@ test('a roster update gives every module in the report a fresh browser URL', asy
   const directory = await mkdtemp(join(tmpdir(), 'period-assets-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const source = new URL('../public/sep-dec-2025-2026/', import.meta.url);
-  async function build(rosterChange = '') {
+  async function build(rosterChange = '', data = '{}') {
     for (const name of ['index.html', 'app.js', 'profiles.js', 'roster-tree.js', 'style.css', 'model.js', 'core.js', 'trend.js']) {
       await cp(new URL(name, source), join(directory, name));
     }
+    await writeFile(join(directory, 'change-rosters.json'), data);
     if (rosterChange) await writeFile(join(directory, 'roster-tree.js'), rosterChange, { flag:'a' });
     await versionPeriodReport(pathToFileURL(directory + '/'));
     const html = await readFile(join(directory, 'index.html'), 'utf8');
@@ -30,4 +31,5 @@ test('a roster update gives every module in the report a fresh browser URL', asy
   }
   const previous = await build();
   assert.notEqual(await build('\n// roster renderer updated\n'), previous);
+  assert.notEqual(await build('', '{"smallGroup":[]}'), previous);
 });

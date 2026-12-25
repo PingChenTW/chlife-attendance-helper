@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 // A new entry must load a consistent set of modules, including nested imports.
 export async function versionPeriodReport(directory) {
-  const names = (await readdir(directory)).filter(name => /\.(js|css)$/.test(name)).sort();
+  const names = (await readdir(directory)).filter(name => /\.(js|css|json)$/.test(name)).sort();
   const hash = createHash('sha256');
   const assets = new Map();
   for (const name of names) {

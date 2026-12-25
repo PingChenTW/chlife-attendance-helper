@@ -238,8 +238,9 @@ function updateLink() {
   history.replaceState(null,'',url);
 }
 async function start() {
+  const release = new URL(import.meta.url).search;
   [source,ages,core,profiles,coreWeekly,rosters] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json'].map(async name => {
-    const response=await fetch(name);
+    const response=await fetch(name + release);
     if (!response.ok) throw new Error('report');
     return response.json();
   }));

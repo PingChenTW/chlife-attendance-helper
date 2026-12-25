@@ -1,6 +1,6 @@
 # AI／工程師交接指南
 
-9–12 月專頁由 `scripts/version-period-report.mjs` 在建置時為樣式、入口程式與各層載入的模組加上相同版本。發布後可在第二大組主日的 213 區實際開合四類名單。
+9–12 月專頁由 `scripts/version-period-report.mjs` 在建置時為樣式、程式與 JSON 資料產生共同版本。修訂週名冊後，使用相同版本讀取各項人數和名單。
 
 分齡圖使用總覽同一組配對週與採計週。`summarize` 提供保留的週次，`agePeriod` 依日期查 `ages.json` 的正式欄位。中幹分齡沿用達標人數。人位增減從 `change-rosters.json` 的八項遮名名單與 `core.json` 的中幹名單比較每人的兩期次數。產生名單時以 scripts/roster_name_labels.py 過濾原始姓名欄的訪客、福友與聖徒註記。以全召會、大組、小區顯示相同分類的逐層人數。每個已歸戶的原名在每項最多列入一類。用 changeBandFor 先判斷新人或恢復，再判斷增加或減少，最後判斷堅定持續。小區展開後顯示該區分類人數，四類名單預設收合，可分別展開，`peopleGroup` 可還原展開的大組（多組以逗號分隔）。
 

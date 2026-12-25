@@ -17,6 +17,12 @@ _LABEL = re.compile(
 )
 
 
+def roster_full_name(raw_name):
+    """Use the full source name for matching, before masking it for publication."""
+    name = "".join(unicodedata.normalize("NFKC", raw_name).split())
+    return re.sub(r"^([\u3400-\u9fff]{2,4})\(中學\)$", r"\1", name)
+
+
 def excluded_roster_name(raw_name):
     """Match explicit source labels before identities are merged or names are masked."""
     normalized = unicodedata.normalize("NFKC", raw_name).translate(_VARIANTS)
