@@ -4,7 +4,7 @@ import { showCore } from './core.js';
 import { profileItems, selectedItems, renderProfiles } from './profiles.js';
 
 const byId = id => document.getElementById(id);
-const groupInput = byId('scope'), ageInput = byId('age');
+const groupInput = byId('scope');
 const fmt = (n, places = 1) => n === null ? '—' : n.toLocaleString('zh-TW', {
   minimumFractionDigits:places, maximumFractionDigits:places
 });
@@ -21,21 +21,8 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, allAges, ages, core, coreWeekly, profiles, chosen, activeMetric;
-const sources = new Map(), panels = new Map(), cards = new Map();
-function ageSource(age) {
-  if (!sources.has(age)) {
-    const weeks = allAges.weeks.map(w => ({...w, rows:w.rows.map((original,g) => {
-      const row = [...(age<0 ? original : ages.weeks[w.date][g][age])];
-      if (age===0) row[allAges.fields.indexOf('sunday')] += row[allAges.fields.indexOf('childrenSundaySeparate')];
-      const active = coreWeekly[w.date]?.[g];
-      row.push(active ? (age<0 ? active.reduce((n,v)=>n+v,0) : active[age]) : null);
-      return row;
-    })}));
-    sources.set(age,{...allAges,fields:[...allAges.fields,'core'],weeks});
-  }
-  return sources.get(age);
-}
+let source, ages, core, coreWeekly, profiles, chosen, activeMetric;
+const panels = new Map(), cards = new Map();
 function results(group, key) {
   return pairWeeks(source, group, key).map(weeks => summarize(weeks, key));
 }
@@ -61,10 +48,10 @@ function bars(values, key, maximum, showYear = false) {
   });
   return box;
 }
-function periodValues(group,key,age) {
+function periodValues(group,key) {
   if (key!=='core') return results(group,key).map(r=>r.value);
   const rows=profiles.core[group];
-  return [0,1].map(y=>age<0 ? rows.reduce((n,r)=>n+r[y],0) : rows[age][y]);
+  return [0,1].map(y=>rows.reduce((n,r)=>n+r[y],0));
 }
 function addItem(key,name) {
   const card=el('label',undefined,'card');
@@ -138,7 +125,7 @@ function showWeekly(group,key,name,pair,panel,updateTrend) {
     }));
     return {week:w.week, samples};
   });
-  updateTrend(trendWeeks, unit(key), source.groups[group] + ' ' + ageInput.selectedOptions[0].text + ' ' + name);
+  updateTrend(trendWeeks, unit(key), source.groups[group] + ' ' + name);
   const rows = older.map((w,index) => {
     const cells = [w.week+' 週'];
     [w,newer.get(w.week)].forEach((item,i) => {
@@ -156,28 +143,26 @@ function showWeekly(group,key,name,pair,panel,updateTrend) {
   });
   panel.querySelector('.weekly-table').replaceChildren(makeTable(['週次','2025（'+unit(key)+'）','2026（'+unit(key)+'）'],rows));
 }
-function groupPanel(key,name,group,age) {
+function groupPanel(key,name,group) {
   const rows=source.groups.map((label,g)=>{
-    const [a,b]=periodValues(g,key,age);
+    const [a,b]=periodValues(g,key);
     return [label,fmt(a,places(key)),fmt(b,places(key)),deltaLabel(a,b,key)];
   });
   const panel=el('article',undefined,'panel');panel.dataset.metric=key;
   const table=makeTable(['範圍','2025','2026','增減'],rows);
   table.tBodies[0].rows[group].classList.add('selected');
-  const note=(age<0?'全部年齡層':ages.roles[age])+' · '+measure(key)+'（'+unit(key)+'）';
+  const note=measure(key)+'（'+unit(key)+'）';
   panel.append(el('h3',name),el('p',note+(key==='sunday'?'。各組按自己的出席剔除四週。':''),'hint'),table);
   return panel;
 }
 function render() {
-  const group=Number(groupInput.value),age=Number(ageInput.value);
-  source=ageSource(age);
-  const scope=source.groups[group], label=scope+(age<0?'':' · '+ages.roles[age]);
+  const group=Number(groupInput.value),scope=source.groups[group];
   byId('overview').textContent=scope+' · 九項總覽';
   byId('selection-status').textContent=chosen.length?'已勾選 '+chosen.length+' 項':'請在總覽勾選項目以顯示比較。';
   const tables=[];
   for (const [key,name] of profileItems) {
     const {input,values}=cards.get(key);
-    const [a,b]=periodValues(group,key,age);
+    const [a,b]=periodValues(group,key);
     input.checked=chosen.includes(key);
     values.replaceChildren(bars([a,b],key,Math.max(a??0,b??0),true),deltaLabel(a,b,key));
     const {panel,trend}=panels.get(key);
@@ -188,37 +173,41 @@ function render() {
       key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，平均各剔除最高及最低兩週。':
       key==='baptism'?'每點為當週受浸人數，期間合計採全部同期週。':
       '每點為當週'+(key==='home'?'出訪與受訪合計人次':'出席人數')+'，週平均採全部 '+pair[0].compared+' 個同期週。';
-    panel.querySelector('.trend-note').textContent=label+'｜'+note+(key==='sunday'&&age===0?' 兒童主日含原站另列的兒童福音朋友。':'');
+    panel.querySelector('.trend-note').textContent=scope+'｜'+note;
     panel.querySelector('.marker-key').hidden=key!=='sunday';
     panel.querySelector('.month-note').textContent=key==='sunday'?'先剔除整段期間的四週，再依月份計算保留週平均。':
       key==='baptism'?'每月合計受浸人數。':key==='core'?'每月平均每週有出席的同期中幹人數。':'每月按配對週計算週平均。';
     showWeekly(group,key,name,pair,panel,trend);
     showMonths(panel,pair,key==='core'?'core-week-average':key);
-    tables.push(groupPanel(key,name,group,age));
+    tables.push(groupPanel(key,name,group));
   }
   byId('group-panels').replaceChildren(...tables);
-  renderProfiles(profiles,chosen,group,age,source.groups,ages.roles);
+  renderProfiles(profiles,chosen,group,-1,source.groups,ages.roles);
   byId('core').hidden=!chosen.includes('core');
-  if (chosen.includes('core')) showCore(core,source.groups,ages.roles,group,age,label);
+  if (chosen.includes('core')) showCore(core,source.groups,ages.roles,group,-1,scope);
   for (const chapter of document.querySelectorAll('.chapter')) chapter.hidden=!chosen.length;
   byId('profiles').querySelector('nav').hidden=!chosen.length;
   const url=new URL(location.href);
   url.searchParams.set('group',String(group));url.searchParams.set('items',chosen.join(','));
   if (activeMetric) url.searchParams.set('metric',activeMetric); else url.searchParams.delete('metric');
-  if (age>=0) url.searchParams.set('age',String(age)); else url.searchParams.delete('age');
+  url.searchParams.delete('age');
   history.replaceState(null,'',url);
 }
 async function start() {
-  [allAges,ages,core,profiles,coreWeekly] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json'].map(async name => {
+  [source,ages,core,profiles,coreWeekly] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json'].map(async name => {
     const response=await fetch(name);
     if (!response.ok) throw new Error('report');
     return response.json();
   }));
-  source=allAges;
+  source.fields.push('core');
+  for (const week of source.weeks) {
+    week.rows.forEach((row,g)=>{
+      const active=coreWeekly[week.date]?.[g];
+      row.push(active ? active.reduce((n,v)=>n+v,0) : null);
+    });
+  }
   source.groups.forEach((label,i)=>groupInput.options[i]=new Option(label,String(i)));
-  ageInput.replaceChildren(new Option('全部年齡層','-1'),...ages.roles.map((label,i)=>new Option(label,String(i))));
   const params=new URLSearchParams(location.search);
-  ageInput.value=/^[0-6]$/.test(params.get('age'))?params.get('age'):'-1';
   groupInput.value=/^[0-8]$/.test(params.get('group'))?params.get('group'):'0';
   const fallback=profileItems.some(([key])=>key===params.get('metric'))?params.get('metric'):'sunday';
   chosen=selectedItems(params.get('items'),location.hash==='#core'?'core':fallback);
@@ -229,8 +218,8 @@ async function start() {
   byId('coverage').textContent = '同期各 ' + a.length + ' 週｜2025/' + md(a[0].date) + '–' + md(a.at(-1).date) +
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
-  groupInput.disabled = false; ageInput.disabled = false;
-  for (const select of [groupInput,ageInput]) select.addEventListener('change',render);
+  groupInput.disabled = false;
+  groupInput.addEventListener('change',render);
   render();
   byId('status').hidden=true;byId('report').hidden=false;
   const target=byId(location.hash.slice(1));
