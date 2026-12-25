@@ -1,5 +1,10 @@
-const labels = ['2026 新達標','兩期皆達標','2026 未達標'];
-const descriptions = ['2025 未達標、2026 達標','兩年皆達標','2025 達標、2026 未達標'];
+import { renderRosterTree, summarizeRoster } from './roster-tree.js';
+
+const bands=[
+  {id:'added',label:'2026 新達標',color:'up'},
+  {id:'steady',label:'兩期皆達標',color:'flat'},
+  {id:'lost',label:'2026 未達標',color:'down'}
+];
 const total = counts => counts.reduce((sum,n) => sum+n,0);
 export const coreThreshold = weeks => Math.ceil(weeks*3*70/100);
 const node = (tag,text,cls) => {
@@ -25,37 +30,20 @@ function personCard(p,groups,roles,possible) {
   if (p.note) li.append(node('small',p.note));
   return li;
 }
-export function showCore(data,groups,roles,group) {
+export function showCore(data,groups,roles,catalog,openGroups) {
   const possible=data.weeks.length*3, threshold=coreThreshold(data.weeks.length);
-  const cohorts=[[],[],[]];
-  for (const p of data.people) {
-    if (p.group!==group) continue;
-    const category=coreCategory(...p.counts,threshold);
-    if (category>=0) cohorts[category].push(p);
+  const categories=[...bands],people=[...data.people];
+  if (data.review.length) {
+    categories.push({id:'review',label:'未具名達標',color:'flat'});
+    people.push(...data.review);
   }
-  document.getElementById('core-title').textContent=groups[group]+' · 中幹資格名單';
-  document.getElementById('core-rule').textContent='兩年各取 '+data.weeks.length+' 個同期週。每年主日、禱告與小排出席至少 '+threshold+' 次，即達 70% 門檻。';
-  const lists=document.getElementById('core-lists');
-  lists.replaceChildren(...cohorts.map((people,i)=>{
-    const details=node('details'), summary=node('summary');
-    summary.append(node('b',labels[i]),node('small',descriptions[i]));
-    details.append(summary);
-    details.addEventListener('toggle',()=>{
-      if (!details.open || details.childElementCount>1) return;
-      if (!people.length) {details.append(node('p','此範圍無符合者。'));return;}
-      const list=node('ul',undefined,'core-people');
-      for (const p of people) list.append(personCard(p,groups,roles,possible));
-      details.append(list);
-    });
-    return details;
-  }));
-  const review=data.review.filter(p=>p.group===group);
-  if (review.length) {
-    const details=node('details');
-    details.append(node('summary','未具名達標紀錄'),
-      node('p','這些點名使用其他代稱，另列供查閱。','hint'));
+  const review=new Set(data.review);
+  const tree=summarizeRoster(people,catalog,categories,p=>
+    review.has(p)?'review':bands[coreCategory(...p.counts,threshold)]?.id);
+  document.getElementById('core-rule').textContent='中幹門檻 70%（主日、禱告、小排同期至少 '+threshold+' 次）';
+  document.getElementById('core-lists').replaceChildren(renderRosterTree(tree,categories,groups,openGroups,members=>{
     const list=node('ul',undefined,'core-people');
-    for (const p of review) list.append(personCard(p,groups,roles,possible));
-    details.append(list); lists.append(details);
-  }
+    list.append(...members.map(p=>personCard(p,groups,roles,possible)));
+    return list;
+  }));
 }

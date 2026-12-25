@@ -3,8 +3,25 @@ import assert from 'node:assert/strict';
 import { pairWeeks, summarize, agePeriod, change } from '../public/sep-dec-2025-2026/model.js';
 import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
 import { selectedItems, changeBandFor } from '../public/sep-dec-2025-2026/profiles.js';
+import { districtCatalog, summarizeRoster } from '../public/sep-dec-2025-2026/roster-tree.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
+
+test('district, group and church counts use the same classified roster', () => {
+  const people=[
+    {name:'例○甲',group:1,district:'甲區',counts:[1,4]},
+    {name:'例○甲',group:1,district:null,counts:[11,14]},
+    {name:'例○乙',group:2,district:'乙區',counts:[0,2]}
+  ];
+  const catalog=districtCatalog(['全召會','一','二','三'],[people,[{group:2,district:'丙區'}]]);
+  const bands=['new','more','steady','less'].map(id=>({id}));
+  const tree=summarizeRoster(people,catalog,bands,p=>changeBandFor(...p.counts));
+  assert.deepEqual(tree.counts,{new:1,more:1,steady:0,less:0});
+  assert.deepEqual(tree.groups[1].counts,tree.counts);
+  assert.deepEqual(tree.groups[1].districts.get('小區未註明').members.get('more'),[people[1]]);
+  assert.equal(tree.groups[2].districts.get('丙區').members.size,0);
+  assert.equal(tree.groups[3].counts.new,0);
+});
 
 test('70% across 16 paired weeks requires 34 of 48 attendance opportunities', () => {
   const threshold=coreThreshold(16), edge=[16,2,16], below=[15,2,16], none=[0,0,0];

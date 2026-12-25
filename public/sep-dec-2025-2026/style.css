@@ -32,9 +32,7 @@ label { display: grid; gap: .25rem; font-size: .87rem; font-weight: 650 }
 select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); background: #fffefa; padding: .55rem 2.3rem .55rem .7rem; border-radius: .4rem; min-height: 44px }
 .scope { color: #dfebe2; min-width: 11rem }
 .core-panel { margin-bottom: 1.5rem }
-#core-lists summary small,.core-person small { color:var(--muted) }
-#core-lists details { margin-top: .45rem }
-#core-lists summary small { display: inline-block; margin-left: .75rem; font-weight: 400 }
+.core-person small { color:var(--muted) }
 .core-people { list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: .65rem; margin: .5rem 0; padding: 0 }
 .core-person { border: 1px solid var(--line); padding: .7rem; border-radius: .4rem }
 .core-person>small { display: block; margin: .12rem 0 }
@@ -63,16 +61,28 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .age-band h5 { margin:0 0 .15rem; font-size:1rem }
 .age-line { display:grid; grid-template-columns:auto minmax(12px,1fr) auto; align-items:center; gap:.1rem .4rem; font-size:.9rem }
 .age-line .frequency { grid-column:3; justify-self:end; color:var(--muted); line-height:1.1; margin-bottom:.2rem }
-.people-picker { max-width:23rem; margin:.9rem 0 }
-.change-bands { display:grid; gap:.65rem }
-.change-bands>details { border:1px solid var(--line); border-radius:.45rem; padding:0 .75rem; margin:0 }
-.change-bands summary { overflow-wrap:anywhere }
-.change-bands summary::marker { color:var(--muted) }
-.cohort-size,.district-size { float:right; margin-left:.5rem; font-variant-numeric:tabular-nums }
-.cohort-size { color:var(--ink) }
-.district-size { color:var(--muted); font-size:.9rem }
-.district-roster { margin:0; padding-left:.5rem; padding-top:0 }
-.change-bands .hint { margin:.1rem 0 .6rem }
+.roster-tree { margin-top:.75rem }
+.roster-tree details { margin:0; padding:0; border:0 }
+.roster-row { display:grid; grid-template-columns:minmax(5.5rem,1.25fr) repeat(var(--bands),minmax(0,1fr)); gap:.15rem; align-items:center; padding:.6rem .45rem; line-height:1.35 }
+.roster-columns { text-align:center; font-weight:650; font-size:.86rem; color:var(--muted) }
+.roster-columns>span:first-child { text-align:left }
+.roster-tree summary { list-style:none; border-top:1px solid var(--line); min-height:44px }
+.roster-tree summary::-webkit-details-marker { display:none }
+.roster-label { display:flex; align-items:center; gap:.35rem; overflow-wrap:anywhere }
+.roster-label::before { content:''; flex:none; width:.43rem; height:.43rem; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg) }
+.roster-tree details[open]>summary .roster-label::before { transform:rotate(45deg) }
+.roster-church>summary { background:#e2ece5; font-weight:700 }
+.roster-group>summary { background:#f5f5ee }
+.roster-district .roster-label { padding-left:.55rem }
+.roster-number { text-align:center; font-weight:650; font-variant-numeric:tabular-nums }
+.roster-unit { margin-left:.1em; font-size:.72em; font-weight:500 }
+.roster-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.roster-names { border-left:3px solid var(--line); padding:.1rem .55rem .6rem; margin-left:.45rem }
+.roster-names h4 { margin:.6rem 0 .2rem }
+@media(max-width:420px) {
+  .roster-row { grid-template-columns:minmax(5rem,1.65fr) repeat(var(--bands),minmax(0,1fr)); padding-inline:.2rem }
+  .roster-columns { font-size:.78rem }
+}
 .person-years { display:flex; flex-wrap:wrap; gap:.1rem .5rem; font-size:.9rem; margin:.25rem 0 }
 .change-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:.45rem; list-style:none; padding:0; margin:.6rem 0 }
 .change-roster li { border:1px solid var(--line); border-radius:.35rem; padding:.5rem .65rem }

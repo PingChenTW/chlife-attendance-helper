@@ -1,8 +1,8 @@
 # AI／工程師交接指南
 
-分齡圖使用總覽同一組配對週與採計週。`summarize` 提供保留的週次，`agePeriod` 依日期查 `ages.json` 的正式欄位。中幹分齡沿用達標人數。人位增減從 `change-rosters.json` 的八項遮名名單與 `core.json` 的中幹名單比較每人的兩期次數。產生名單時以 scripts/roster_name_labels.py 過濾原始姓名欄的訪客、福友與聖徒註記。分類與小區兩層可收合，每層標人數。每個已歸戶的原名在每項最多列入一類。用 changeBandFor 先判斷新人或恢復，再判斷增加或減少，最後判斷堅定持續。先選大組才顯示名單，`peopleGroup` 可獨立還原這個選擇。
+分齡圖使用總覽同一組配對週與採計週。`summarize` 提供保留的週次，`agePeriod` 依日期查 `ages.json` 的正式欄位。中幹分齡沿用達標人數。人位增減從 `change-rosters.json` 的八項遮名名單與 `core.json` 的中幹名單比較每人的兩期次數。產生名單時以 scripts/roster_name_labels.py 過濾原始姓名欄的訪客、福友與聖徒註記。以全召會、大組、小區顯示相同分類的逐層人數。每個已歸戶的原名在每項最多列入一類。用 changeBandFor 先判斷新人或恢復，再判斷增加或減少，最後判斷堅定持續。小區展開後顯示該區分類名單，`peopleGroup` 可還原展開的大組（多組以逗號分隔）。
 
-9–12 月主畫面以九張可複選的總覽卡統一控制四區。`#weekly-trend`、`#group-comparison`、`#age-distribution`、`#people-change` 分別連到逐週折線、八組比較、年齡分布及人位增減。`#profiles` 回到總覽。`#core` 會選取中幹，已指定大組時直達其資格名單，未指定時先選大組。舊連結的 `metric` 可還原單項，`items` 可還原多項。
+9–12 月主畫面以九張可複選的總覽卡統一控制四區。`#weekly-trend`、`#group-comparison`、`#age-distribution`、`#people-change` 分別連到逐週折線、八組比較、年齡分布及人位增減。`#profiles` 回到總覽。`#core` 會選取中幹並直達全召會資格表，舊連結指定的大組會展開。舊連結的 `metric` 可還原單項，`items` 可還原多項。
 
 頁首保留「9–12 月人數統計」及統計範圍。全召會和各大組的總覽使用所有年齡；舊網址的 `age` 參數會移除。分齡資料在「各項 · 年齡分布」呈現。`profiles.json` 保存項目、大組及身分彙總，`ages.json` 保存分群組週報。`core.json` 的遮名紀錄包含至少一期達 70%（34／48 次）者，次數順序為主日、禱告、小排。
 

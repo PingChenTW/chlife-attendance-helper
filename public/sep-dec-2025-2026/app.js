@@ -1,11 +1,12 @@
 import { weeklyValue, pairWeeks, summarize, agePeriod, change } from './model.js';
 import { createTrend } from './trend.js';
 import { showCore } from './core.js';
-import { profileItems, selectedItems, renderAgeProfiles, renderChangeProfiles } from './profiles.js';
+import { districtCatalog } from './roster-tree.js';
+import { profileItems, selectedItems, renderAgeProfiles, createChangePanel } from './profiles.js';
 
 const byId = id => document.getElementById(id);
 const groupInput = byId('scope');
-const peopleGroupInput = byId('people-group');
+const openPeopleGroups = new Set();
 const fmt = (n, places = 1) => n === null ? '—' : n.toLocaleString('zh-TW', {
   minimumFractionDigits:places, maximumFractionDigits:places
 });
@@ -22,8 +23,8 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric;
-const panels = new Map(), cards = new Map();
+let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric, peopleDistricts;
+const panels = new Map(), cards = new Map(), changePanels = new Map();
 function results(group, key) {
   return pairWeeks(source, group, key).map(weeks => summarize(weeks, key));
 }
@@ -194,18 +195,42 @@ function render() {
   updateLink();
 }
 function renderPeople() {
-  const group=Number(peopleGroupInput.value);
-  renderChangeProfiles(rosters,chosen,group,source.groups,ages.roles);
-  byId('change-rule').hidden=!group;
-  byId('core').hidden=!group || !chosen.includes('core');
-  if (byId('core').hidden) byId('core-lists').replaceChildren();
-  else showCore(core,source.groups,ages.roles,group);
+  const container=byId('change-panels');
+  let index=0;
+  for (const [key,name] of profileItems) {
+    let panel=changePanels.get(key);
+    const selected=chosen.includes(key);
+    if (!panel && selected) {
+      panel=createChangePanel(key,name,rosters[key],peopleDistricts,source.groups,ages.roles,openPeopleGroups);
+      changePanels.set(key,panel);
+      container.insertBefore(panel,container.children[index] || null);
+    }
+    if (panel) {panel.hidden=!selected;index++;}
+  }
+  byId('core').hidden=!chosen.includes('core');
+  if (!byId('core').hidden && !byId('core-lists').firstElementChild)
+    showCore(core,source.groups,ages.roles,peopleDistricts,openPeopleGroups);
+}
+function initPeople() {
+  peopleDistricts=districtCatalog(source.groups,[...Object.values(rosters),core.review]);
+  byId('people-change').addEventListener('toggle',event=>{
+    const detail=event.target;
+    if (!detail.matches('.roster-group')) return;
+    const group=Number(detail.dataset.group);
+    if (openPeopleGroups.has(group)===detail.open) return;
+    if (detail.open) openPeopleGroups.add(group); else openPeopleGroups.delete(group);
+    for (const peer of byId('people-change').querySelectorAll('.roster-group[data-group="'+group+'"]')) {
+      peer.open=detail.open;
+    }
+    updateLink();
+  },true);
 }
 function updateLink() {
   const group=Number(groupInput.value);
   const url=new URL(location.href);
-  if (peopleGroupInput.value===groupInput.value) url.searchParams.delete('peopleGroup');
-  else url.searchParams.set('peopleGroup',peopleGroupInput.value);
+  if (openPeopleGroups.size) url.searchParams.set('peopleGroup',[...openPeopleGroups].sort().join(','));
+  else if (group) url.searchParams.set('peopleGroup','0');
+  else url.searchParams.delete('peopleGroup');
   if (url.hash==='#core' && byId('core').hidden) url.hash='people-change';
   url.searchParams.set('group',String(group));url.searchParams.set('items',chosen.join(','));
   if (activeMetric) url.searchParams.set('metric',activeMetric); else url.searchParams.delete('metric');
@@ -230,10 +255,11 @@ async function start() {
     });
   }
   source.groups.forEach((label,i)=>groupInput.options[i]=new Option(label,String(i)));
-  source.groups.slice(1).forEach((label,i)=>peopleGroupInput.add(new Option(label,String(i+1))));
   const params=new URLSearchParams(location.search);
   groupInput.value=/^[0-8]$/.test(params.get('group'))?params.get('group'):'0';
-  peopleGroupInput.value=/^[0-8]$/.test(params.get('peopleGroup'))?params.get('peopleGroup'):groupInput.value;
+  const peopleLink=['#core','#people-change'].includes(location.hash);
+  const expanded=params.get('peopleGroup') ?? (peopleLink?groupInput.value:'');
+  for (const value of expanded.split(',')) if (/^[1-8]$/.test(value)) openPeopleGroups.add(Number(value));
   const fallback=profileItems.some(([key])=>key===params.get('metric'))?params.get('metric'):'sunday';
   chosen=selectedItems(params.get('items'),location.hash==='#core'?'core':fallback);
   if(location.hash==='#core' && !chosen.includes('core')) chosen.push('core');
@@ -244,14 +270,8 @@ async function start() {
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
   groupInput.disabled = false;
-  groupInput.addEventListener('change',()=>{
-    peopleGroupInput.value=groupInput.value;
-    render();
-  });
-  peopleGroupInput.addEventListener('change',()=>{
-    renderPeople();
-    updateLink();
-  });
+  groupInput.addEventListener('change',render);
+  initPeople();
   render();
   byId('status').hidden=true;byId('report').hidden=false;
   const target=byId(location.hash.slice(1));
