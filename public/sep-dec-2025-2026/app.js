@@ -1,10 +1,11 @@
 import { weeklyValue, pairWeeks, summarize, agePeriod, change } from './model.js';
 import { createTrend } from './trend.js';
 import { showCore } from './core.js';
-import { profileItems, selectedItems, renderProfiles } from './profiles.js';
+import { profileItems, selectedItems, renderAgeProfiles, renderChangeProfiles } from './profiles.js';
 
 const byId = id => document.getElementById(id);
 const groupInput = byId('scope');
+const peopleGroupInput = byId('people-group');
 const fmt = (n, places = 1) => n === null ? '—' : n.toLocaleString('zh-TW', {
   minimumFractionDigits:places, maximumFractionDigits:places
 });
@@ -186,12 +187,26 @@ function render() {
     tables.push(groupPanel(key,name,group));
   }
   byId('group-panels').replaceChildren(...tables);
-  renderProfiles(distributions,rosters,chosen,group,source.groups,ages.roles);
-  byId('core').hidden=!chosen.includes('core');
-  if (chosen.includes('core')) showCore(core,source.groups,ages.roles,group,-1,scope);
+  renderAgeProfiles(distributions,chosen,group,source.groups,ages.roles);
+  renderPeople();
   for (const chapter of document.querySelectorAll('.chapter')) chapter.hidden=!chosen.length;
   byId('profiles').querySelector('nav').hidden=!chosen.length;
+  updateLink();
+}
+function renderPeople() {
+  const group=Number(peopleGroupInput.value);
+  renderChangeProfiles(rosters,chosen,group,source.groups,ages.roles);
+  byId('change-rule').hidden=!group;
+  byId('core').hidden=!group || !chosen.includes('core');
+  if (byId('core').hidden) byId('core-lists').replaceChildren();
+  else showCore(core,source.groups,ages.roles,group);
+}
+function updateLink() {
+  const group=Number(groupInput.value);
   const url=new URL(location.href);
+  if (peopleGroupInput.value===groupInput.value) url.searchParams.delete('peopleGroup');
+  else url.searchParams.set('peopleGroup',peopleGroupInput.value);
+  if (url.hash==='#core' && byId('core').hidden) url.hash='people-change';
   url.searchParams.set('group',String(group));url.searchParams.set('items',chosen.join(','));
   if (activeMetric) url.searchParams.set('metric',activeMetric); else url.searchParams.delete('metric');
   url.searchParams.delete('age');
@@ -215,8 +230,10 @@ async function start() {
     });
   }
   source.groups.forEach((label,i)=>groupInput.options[i]=new Option(label,String(i)));
+  source.groups.slice(1).forEach((label,i)=>peopleGroupInput.add(new Option(label,String(i+1))));
   const params=new URLSearchParams(location.search);
   groupInput.value=/^[0-8]$/.test(params.get('group'))?params.get('group'):'0';
+  peopleGroupInput.value=/^[0-8]$/.test(params.get('peopleGroup'))?params.get('peopleGroup'):groupInput.value;
   const fallback=profileItems.some(([key])=>key===params.get('metric'))?params.get('metric'):'sunday';
   chosen=selectedItems(params.get('items'),location.hash==='#core'?'core':fallback);
   if(location.hash==='#core' && !chosen.includes('core')) chosen.push('core');
@@ -227,7 +244,14 @@ async function start() {
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
   groupInput.disabled = false;
-  groupInput.addEventListener('change',render);
+  groupInput.addEventListener('change',()=>{
+    peopleGroupInput.value=groupInput.value;
+    render();
+  });
+  peopleGroupInput.addEventListener('change',()=>{
+    renderPeople();
+    updateLink();
+  });
   render();
   byId('status').hidden=true;byId('report').hidden=false;
   const target=byId(location.hash.slice(1));

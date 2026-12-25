@@ -31,11 +31,15 @@
       <h2 id="age-title">各項 · 年齡分布</h2><div id="age-panels"></div>
     </section>
     <section class="chapter" id="people-change" aria-labelledby="change-title">
-      <h2 id="change-title">各項 · 人位增減</h2><div id="change-panels"></div>
-    <article class="panel core-panel" id="core" aria-labelledby="core-title"><h3 id="core-title">中幹名單</h3>
-      <p class="hint" id="core-rule"></p><div id="core-counts"></div><div id="core-lists"></div>
-      <details id="core-breakdown"><summary>查看各大組與年齡層的中幹人數</summary><div id="core-breakdown-tables"></div></details>
-    </article>
+      <h2 id="change-title">各項 · 人位增減</h2>
+      <label class="people-picker" for="people-group">查看哪一大組的名單？
+        <select id="people-group" aria-controls="change-panels core"><option value="0">請選擇大組</option></select>
+      </label>
+      <p class="hint" id="change-rule" hidden>比較 2025 與 2026 年 9–12 月同期。只在一年有紀錄的人，依年份列入多來或少來。兩年都有紀錄時，相差 5 次以內列為「持續有來」，相差 6 次以上列為多來或少來。換區者的兩年紀錄歸在同一大組。</p>
+      <div id="change-panels"></div>
+      <article class="panel core-panel" id="core" aria-labelledby="core-title" hidden><h3 id="core-title">中幹資格名單</h3>
+        <p class="hint" id="core-rule"></p><div id="core-lists"></div>
+      </article>
     </section>
     <template id="trend-template">
       <article class="panel weekly-panel">

@@ -21,8 +21,12 @@ test('multiple report items survive link sharing, including an explicitly empty 
   assert.deepEqual(selectedItems('core,prayer,invalid,prayer','sunday'),['prayer','core']);
 });
 
-test('individual names belong to exactly one change band at each inclusive boundary', () => {
-  assert.deepEqual([-11,-10,-6,-5,0,5,6,10,11].map(delta=>changeBand(12,12+delta)),[8,7,7,6,6,6,5,5,4]);
+test('2026 rosters distinguish starts and stops from small changes among returning people', () => {
+  assert.equal(changeBand(0,1),'more');
+  assert.equal(changeBand(1,0),'less');
+  assert.equal(changeBand(0,0),null);
+  assert.deepEqual([-11,-10,-6,-5,0,5,6,10,11].map(delta=>changeBand(12,12+delta)),
+    ['less','less','less','steady','steady','steady','more','more','more']);
 });
 
 test('Sunday removes four distinct weeks even with ties and uses retained weeks for month averages', () => {
