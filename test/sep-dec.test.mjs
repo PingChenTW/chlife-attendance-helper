@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pairWeeks, summarize, change } from '../public/sep-dec-2025-2026/model.js';
+import { pairWeeks, summarize, agePeriod, change } from '../public/sep-dec-2025-2026/model.js';
 import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
-import { selectedItems } from '../public/sep-dec-2025-2026/profiles.js';
+import { selectedItems, changeBand } from '../public/sep-dec-2025-2026/profiles.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
 
@@ -19,6 +19,10 @@ test('multiple report items survive link sharing, including an explicitly empty 
   assert.deepEqual(selectedItems(null,'gospel'),['gospel']);
   assert.deepEqual(selectedItems('','sunday'),[]);
   assert.deepEqual(selectedItems('core,prayer,invalid,prayer','sunday'),['prayer','core']);
+});
+
+test('individual names belong to exactly one change band at each inclusive boundary', () => {
+  assert.deepEqual([-11,-10,-6,-5,0,5,6,10,11].map(delta=>changeBand(12,12+delta)),[8,7,7,6,6,6,5,5,4]);
 });
 
 test('Sunday removes four distinct weeks even with ties and uses retained weeks for month averages', () => {
@@ -43,4 +47,25 @@ test('only pair reported dates and known counts by matching week, including both
   const source = { weeks, fields:['homeOut','homeIn'] };
   assert.deepEqual(pairWeeks(source, 0, 'home'), [[{date:'2025-09-07',value:6}], [{date:'2026-09-06',value:6}]]);
   assert.equal(pairWeeks({...source,weeks:weeks.slice(0,3)}, 0, 'home')[0].length, 1);
+});
+
+test('Sunday age composition uses the scope’s retained weeks and regular Sunday column', () => {
+  const weeks=series([0,10,10,10,10,20]), children=[0,4,0,10,9,20];
+  const ages={roles:['child','adult'],weeks:Object.fromEntries(weeks.map(({date,value},i)=>
+    [date,[[[children[i],7],[value-children[i],0]]]]))};
+  const result=agePeriod(['sunday','childrenSundaySeparate'],ages,0,'sunday',summarize(weeks,'sunday'));
+  assert.equal(result.total,10);
+  assert.deepEqual(result.bands.map(b=>[b.value,b.frequency]),[[5,10],[5,10]]);
+});
+
+test('displayed age averages sum to the rounded headline and a missing role stays unknown', () => {
+  const weeks=series([1,1,1]);
+  const ages={roles:['a','b','c'],weeks:Object.fromEntries(weeks.map(({date},i)=>
+    [date,[[0,1,2].map(j=>[Number(i===j)])]]))};
+  const summary=summarize(weeks,'prayer');
+  const result=agePeriod(['prayer'],ages,0,'prayer',summary);
+  assert.deepEqual(result.bands.map(b=>b.display),[0.4,0.3,0.3]);
+  assert(result.bands.every(b=>b.value===1/3));
+  ages.weeks[weeks[0].date][0][0][0]=null;
+  assert.equal(agePeriod(['prayer'],ages,0,'prayer',summary).bands[0].value,null);
 });

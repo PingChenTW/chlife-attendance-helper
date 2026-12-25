@@ -1,4 +1,4 @@
-import { weeklyValue, pairWeeks, summarize, change } from './model.js';
+import { weeklyValue, pairWeeks, summarize, agePeriod, change } from './model.js';
 import { createTrend } from './trend.js';
 import { showCore } from './core.js';
 import { profileItems, selectedItems, renderProfiles } from './profiles.js';
@@ -21,7 +21,7 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, ages, core, coreWeekly, profiles, chosen, activeMetric;
+let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric;
 const panels = new Map(), cards = new Map();
 function results(group, key) {
   return pairWeeks(source, group, key).map(weeks => summarize(weeks, key));
@@ -159,7 +159,7 @@ function render() {
   const group=Number(groupInput.value),scope=source.groups[group];
   byId('overview').textContent=scope+' · 九項總覽';
   byId('selection-status').textContent=chosen.length?'已勾選 '+chosen.length+' 項':'請在總覽勾選項目以顯示比較。';
-  const tables=[];
+  const tables=[], distributions={};
   for (const [key,name] of profileItems) {
     const {input,values}=cards.get(key);
     const [a,b]=periodValues(group,key);
@@ -169,6 +169,10 @@ function render() {
     panel.hidden=!input.checked;
     if (!input.checked) continue;
     const pair=results(group,key);
+    const years=key==='core'?[a,b].map((total,y)=>({
+      total,bands:profiles.core[group].map(row=>({value:row[y],display:row[y],frequency:row[2+y]}))
+    })):pair.map(period=>agePeriod(source.fields,ages,group,key,period));
+    distributions[key]={years,measure:measure(key),unit:unit(key),places:places(key),weeks:pair[0].count};
     const note= key==='core'?'每點為該年同期達標中幹中，該週出席主日、禱告或小排至少一次的人數。同人同週只計一人。':
       key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，平均各剔除最高及最低兩週。':
       key==='baptism'?'每點為當週受浸人數，期間合計採全部同期週。':
@@ -182,7 +186,7 @@ function render() {
     tables.push(groupPanel(key,name,group));
   }
   byId('group-panels').replaceChildren(...tables);
-  renderProfiles(profiles,chosen,group,-1,source.groups,ages.roles);
+  renderProfiles(distributions,rosters,chosen,group,source.groups,ages.roles);
   byId('core').hidden=!chosen.includes('core');
   if (chosen.includes('core')) showCore(core,source.groups,ages.roles,group,-1,scope);
   for (const chapter of document.querySelectorAll('.chapter')) chapter.hidden=!chosen.length;
@@ -194,10 +198,14 @@ function render() {
   history.replaceState(null,'',url);
 }
 async function start() {
-  [source,ages,core,profiles,coreWeekly] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json'].map(async name => {
+  [source,ages,core,profiles,coreWeekly,rosters] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json'].map(async name => {
     const response=await fetch(name);
     if (!response.ok) throw new Error('report');
     return response.json();
+  }));
+  rosters.core=core.people.map(person=>({
+    name:person.name,group:person.group,age:person.age,
+    counts:person.counts.map(year=>year.reduce((n,v)=>n+v,0))
   }));
   source.fields.push('core');
   for (const week of source.weeks) {

@@ -3,11 +3,15 @@ export const metrics = [
   ['smallGroup', '小排'], ['gospel', '福音出訪'], ['lifeStudy', '生命讀經'], ['baptism', '受浸人數']
 ];
 
-export function weeklyValue(source, week, group, metric) {
-  const read = field => week?.rows[group]?.[source.fields.indexOf(field)] ?? null;
+function rowValue(fields, row, metric) {
+  const read = field => row?.[fields.indexOf(field)] ?? null;
   if (metric !== 'home') return read(metric);
   const out = read('homeOut'), incoming = read('homeIn');
   return out === null || incoming === null ? null : out + incoming;
+}
+
+export function weeklyValue(source, week, group, metric) {
+  return rowValue(source.fields,week?.rows[group],metric);
 }
 
 export function pairWeeks(source, group, metric) {
@@ -45,7 +49,28 @@ export function summarize(series, metric) {
     const weeks = kept.filter(w => w.date.slice(5,7) === month);
     return {value:aggregate(weeks), count:weeks.length};
   });
-  return {value:aggregate(kept), count:kept.length, compared:series.length, months, excluded};
+  return {value:aggregate(kept), count:kept.length, compared:series.length, months, excluded, kept};
+}
+
+export function agePeriod(fields,ages,group,metric,period) {
+  const divisor=metric==='baptism'?1:period.count;
+  const bands=ages.roles.map((_,age)=>{
+    const visits=period.kept.map(w=>rowValue(fields,ages.weeks[w.date]?.[group]?.[age],metric));
+    if (!visits.length || visits.includes(null)) return {value:null,display:null,frequency:null};
+    const frequency=visits.reduce((n,v)=>n+v,0);
+    const value=frequency/divisor;
+    return {value,display:value,frequency};
+  });
+  // Allocate whole tenths using integer remainders so the visible bars add to the card.
+  if (divisor>1 && bands.every(b=>b.value!==null)) {
+    const tenths=bands.map(b=>Math.floor(b.frequency*10/divisor));
+    const remainder=Math.round(period.value*10)-tenths.reduce((n,v)=>n+v,0);
+    const ranked=bands.map((b,i)=>({i,fraction:b.frequency*10%divisor}))
+      .sort((a,b)=>b.fraction-a.fraction || a.i-b.i);
+    for (const {i} of ranked.slice(0,remainder)) tenths[i]++;
+    bands.forEach((band,i)=>{band.display=tenths[i]/10;});
+  }
+  return {total:period.value,bands};
 }
 
 export function change(a, b) {
