@@ -99,7 +99,7 @@ export function createChangePanel(metric,name,people,catalog,groups,roles,openGr
     const list=element('ul',undefined,'change-roster');
     list.append(...members.map(p=>personRow(p,roles,metric)));
     return list;
-  }));
+  },{collapsibleCategories:true}));
   if (metric==='core') {
     const link=element('a','查看中幹資格名單');
     link.href='#core';
