@@ -23,6 +23,26 @@ def roster_full_name(raw_name):
     return re.sub(r"^([\u3400-\u9fff]{2,4})\(中學\)$", r"\1", name)
 
 
+def reviewed_aliases(cases):
+    """Index verified source spellings only at their reviewed roster locations."""
+    aliases = {}
+    for case in cases:
+        if case["status"] in ("pending", "distinct"):
+            continue
+        if case["status"] not in ("previous", "confirmed"):
+            raise ValueError("Unknown identity review status")
+        target = roster_full_name(case["full"])
+        for form in case["forms"]:
+            source = roster_full_name(form["name"])
+            if source == target:
+                continue
+            for group, district in form["sites"]:
+                key = (source, group, district)
+                if aliases.setdefault(key, target) != target:
+                    raise ValueError("Conflicting reviewed roster identities")
+    return aliases
+
+
 def excluded_roster_name(raw_name):
     """Match explicit source labels before identities are merged or names are masked."""
     normalized = unicodedata.normalize("NFKC", raw_name).translate(_VARIANTS)

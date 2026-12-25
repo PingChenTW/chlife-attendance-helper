@@ -32,6 +32,8 @@ label { display: grid; gap: .25rem; font-size: .87rem; font-weight: 650 }
 select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); background: #fffefa; padding: .55rem 2.3rem .55rem .7rem; border-radius: .4rem; min-height: 44px }
 .scope { color: #dfebe2; min-width: 11rem }
 .core-panel { margin-bottom: 1.5rem }
+.core-panel>summary h3 { font-size:1.3rem }
+.core-panel>summary::-webkit-details-marker { display:none }
 .core-person small { color:var(--muted) }
 .core-people { list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: .65rem; margin: .5rem 0; padding: 0 }
 .core-person { border: 1px solid var(--line); padding: .7rem; border-radius: .4rem }
@@ -70,7 +72,7 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .roster-tree summary::-webkit-details-marker { display:none }
 .roster-label { display:flex; align-items:center; gap:.35rem; overflow-wrap:anywhere }
 .roster-label::before { content:''; flex:none; width:.43rem; height:.43rem; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg) }
-.roster-tree details[open]>summary .roster-label::before { transform:rotate(45deg) }
+.roster-tree details[open]>summary .roster-label::before,.core-panel[open]>summary .roster-label::before { transform:rotate(45deg) }
 .roster-church>summary { background:#e2ece5; font-weight:700 }
 .roster-group>summary { background:#f5f5ee }
 .roster-district .roster-label { padding-left:.55rem }
@@ -78,7 +80,6 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .roster-unit { margin-left:.1em; font-size:.72em; font-weight:500 }
 .roster-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .roster-names { border-left:3px solid var(--line); padding:.1rem .55rem .6rem; margin-left:.45rem }
-.roster-names h4 { margin:.6rem 0 .2rem }
 .roster-category { display:flex; align-items:center; font-size:1.05rem }
 .roster-action { margin-inline-start:auto; padding-inline:.45rem; color:var(--muted); font-size:.85rem }
 .roster-category .roster-action::before { content:'展開' }

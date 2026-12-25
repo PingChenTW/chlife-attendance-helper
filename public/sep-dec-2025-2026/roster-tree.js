@@ -51,7 +51,7 @@ function branch(level,name,counts,bands) {
   return details;
 }
 
-export function renderRosterTree(tree,bands,groupNames,openGroups,makeList,{collapsibleCategories=false}={}) {
+export function renderRosterTree(tree,bands,groupNames,openGroups,makeList) {
   const box=el('div','roster-tree');
   box.style.setProperty('--bands',String(bands.length));
   const header=el('div','roster-row roster-columns');
@@ -72,17 +72,14 @@ export function renderRosterTree(tree,bands,groupNames,openGroups,makeList,{coll
         for (const {id,label,color} of bands) {
           const members=district.members.get(id);
           if (!members) continue;
-          const section=el(collapsibleCategories?'details':'section');
+          const section=el('details');
           section.dataset.band=id;
           const title=label+'（'+members.length+' 人）';
-          if (collapsibleCategories) {
-            const summary=el('summary','roster-category');
-            const action=el('span','roster-action');
-            action.setAttribute('aria-hidden','true');
-            summary.append(el('strong','roster-label '+color,title),action);
-            section.append(summary);
-          } else section.append(el('h4',color,title));
-          section.append(makeList(members,id));
+          const summary=el('summary','roster-category');
+          const action=el('span','roster-action');
+          action.setAttribute('aria-hidden','true');
+          summary.append(el('strong','roster-label '+color,title),action);
+          section.append(summary,makeList(members,id));
           body.append(section);
         }
         if (!body.childElementCount) body.append(el('p','hint','本小區沒有符合者。'));
