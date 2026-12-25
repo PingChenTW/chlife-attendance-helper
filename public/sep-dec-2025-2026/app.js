@@ -219,7 +219,7 @@ async function start() {
     return response.json();
   }));
   rosters.core=core.people.map(person=>({
-    name:person.name,group:person.group,age:person.age,
+    name:person.name,group:person.group,age:person.age,district:person.district,
     counts:person.counts.map(year=>year.reduce((n,v)=>n+v,0))
   }));
   source.fields.push('core');

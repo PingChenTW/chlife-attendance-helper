@@ -1,6 +1,6 @@
 # AI／工程師交接指南
 
-分齡圖使用總覽同一組配對週與採計週。`summarize` 提供保留的週次，`agePeriod` 依日期查 `ages.json` 的正式欄位。中幹分齡沿用達標人數。人位增減從 `change-rosters.json` 的八項遮名名單與 `core.json` 的中幹名單比較每人的兩期次數。先選大組才顯示名單，`peopleGroup` 可獨立還原這個選擇。
+分齡圖使用總覽同一組配對週與採計週。`summarize` 提供保留的週次，`agePeriod` 依日期查 `ages.json` 的正式欄位。中幹分齡沿用達標人數。人位增減從 `change-rosters.json` 的八項遮名名單與 `core.json` 的中幹名單比較每人的兩期次數。分類與小區兩層可收合，每層標人數。符合多類者分別列入。先選大組才顯示名單，`peopleGroup` 可獨立還原這個選擇。
 
 9–12 月主畫面以九張可複選的總覽卡統一控制四區。`#weekly-trend`、`#group-comparison`、`#age-distribution`、`#people-change` 分別連到逐週折線、八組比較、年齡分布及人位增減。`#profiles` 回到總覽。`#core` 會選取中幹，已指定大組時直達其資格名單，未指定時先選大組。舊連結的 `metric` 可還原單項，`items` 可還原多項。
 

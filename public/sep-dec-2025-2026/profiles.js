@@ -1,7 +1,12 @@
 import { metrics } from './model.js';
 
 export const profileItems = [...metrics, ['core','中幹']];
-const changeBands = [['more','2026 多來了','up'], ['steady','持續有來','flat'], ['less','2026 少來了','down']];
+const changeBands = [
+  ['new','新人或恢復','2025 年 0 或 1 次，2026 年比去年多。','up'],
+  ['more','2026 出席增加','比 2025 年同期多 5 次以上。','up'],
+  ['steady','堅定持續','2025、2026 年同期各有 11 次以上。','flat'],
+  ['less','2026 出席減少','比 2025 年同期少 5 次以上，或去年有紀錄、今年降至 0 次。','down']
+];
 const format = (n,places=0) => n===null?'—':n.toLocaleString('zh-TW',{minimumFractionDigits:places,maximumFractionDigits:places});
 const share = (n,denominator) => denominator ? (100*n/denominator).toFixed(1)+'%' : '—';
 function element(tag,text,cls) {
@@ -36,17 +41,19 @@ function ageChart(distribution,roles,metric) {
   }
   return chart;
 }
-export function changeBand(before,after) {
-  if (!before && !after) return null;
-  if (!before || after-before>5) return 'more';
-  if (!after || before-after>5) return 'less';
-  return 'steady';
+export function changeBandsFor(before,after) {
+  const bands=[];
+  if (before<=1 && after>before) bands.push('new');
+  if (after-before>=5) bands.push('more');
+  if (before>=11 && after>=11) bands.push('steady');
+  if (before-after>=5 || (before>0 && after===0)) bands.push('less');
+  return bands;
 }
 function personRow(person, roles, metric) {
   const [before,after]=person.counts;
   const delta=after-before;
   const row=element('li');
-  row.append(element('strong',person.name),element('small',roles[person.age]));
+  row.append(element('strong',person.name),element('small',(person.district || '小區未註明')+' · '+roles[person.age]));
   const years=element('div',undefined,'person-years');
   years.append(element('span','2025　'+before+' 次'),element('span','→'),element('span','2026　'+after+' 次'));
   const label=delta===0?'次數相同':(delta>0?'多 ':'少 ')+Math.abs(delta)+' 次';
@@ -60,30 +67,40 @@ function personRow(person, roles, metric) {
 function changeDetails(people,roles,metric) {
   const box=element('div',undefined,'change-bands');
   const bands=new Map(changeBands.map(([id])=>[id,[]]));
-  for (const person of people) bands.get(changeBand(...person.counts))?.push(person);
-  for (const [id,label,color] of changeBands) {
+  for (const person of people) {
+    for (const id of changeBandsFor(...person.counts)) bands.get(id).push(person);
+  }
+  for (const [id,label,rule,color] of changeBands) {
     const members=bands.get(id);
-    const section=element('section');section.dataset.band=id;
-    const baptismLabels={more:'2026 受浸紀錄增加',steady:'兩期都有受浸紀錄',less:'2026 受浸紀錄減少'};
-    section.append(element('h4',metric==='baptism'?baptismLabels[id]:label,color));
-    if (members.length) {
-      const score=p=>id==='steady'?p.counts[1]:Math.abs(p.counts[1]-p.counts[0]);
-      members.sort((a,b)=>score(b)-score(a) || b.counts[1]-a.counts[1] || a.name.localeCompare(b.name,'zh-Hant'));
-      const list=element('ul',undefined,'change-roster');
-      const preview=5;
-      list.append(...members.slice(0,preview).map(p=>personRow(p,roles,metric)));
-      section.append(list);
-      if (members.length>preview) {
-        const more=element('button','顯示其餘名單','more-people');
-        more.type='button';
-        more.addEventListener('click',()=>{
-          list.append(...members.slice(preview).map(p=>personRow(p,roles,metric)));
-          more.remove();
-        });
-        section.append(more);
-      }
-    } else section.append(element('p','本組沒有符合者。','hint'));
-    box.append(section);
+    const category=element('details');
+    category.dataset.band=id;
+    const heading=element('summary');
+    heading.append(element('strong',label,color),element('span',format(members.length)+' 人','cohort-size'));
+    category.append(heading,element('p',rule,'hint'));
+    const districts=new Map();
+    for (const person of members) {
+      const district=person.district || '小區未註明';
+      if (!districts.has(district)) districts.set(district,[]);
+      districts.get(district).push(person);
+    }
+    const ordered=[...districts].sort(([a],[b])=>a.localeCompare(b,'zh-Hant',{numeric:true}));
+    for (const [district,peopleInDistrict] of ordered) {
+      const detail=element('details',undefined,'district-roster');
+      const summary=element('summary');
+      summary.append(element('span',district),element('span',format(peopleInDistrict.length)+' 人','district-size'));
+      detail.append(summary);
+      detail.addEventListener('toggle',()=>{
+        if (!detail.open || detail.querySelector('ul')) return;
+        const score=p=>id==='steady'?p.counts[1]:Math.abs(p.counts[1]-p.counts[0]);
+        peopleInDistrict.sort((a,b)=>score(b)-score(a) || b.counts[1]-a.counts[1] || a.name.localeCompare(b.name,'zh-Hant'));
+        const list=element('ul',undefined,'change-roster');
+        list.append(...peopleInDistrict.map(p=>personRow(p,roles,metric)));
+        detail.append(list);
+      });
+      category.append(detail);
+    }
+    if (!members.length) category.append(element('p','本組沒有符合者。','hint'));
+    box.append(category);
   }
   return box;
 }
@@ -121,7 +138,7 @@ export function renderChangeProfiles(rosters,chosen,group,groups,roles) {
     if (!chosen.includes(id)) continue;
     const people=rosters[id].filter(p=>p.group===group);
     const panel=profilePanel(id,name,groups[group]);
-    if (id==='baptism') panel.append(element('p','這裡只比較兩期登錄的受浸次數。','hint'));
+    if (id==='baptism') panel.append(element('p','本項依兩期登錄的受浸次數分類。「新人或恢復」在此表示今年新增受浸紀錄。','hint'));
     if (id==='sunday') panel.append(element('p','個人主日次數包含兒童，採全部同期週。','hint'));
     if (id==='core') {
       const link=element('a','查看這一組的中幹資格變化');link.href='#core';

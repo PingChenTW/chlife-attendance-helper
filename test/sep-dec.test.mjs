@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pairWeeks, summarize, agePeriod, change } from '../public/sep-dec-2025-2026/model.js';
 import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
-import { selectedItems, changeBand } from '../public/sep-dec-2025-2026/profiles.js';
+import { selectedItems, changeBandsFor } from '../public/sep-dec-2025-2026/profiles.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
 
@@ -21,12 +21,16 @@ test('multiple report items survive link sharing, including an explicitly empty 
   assert.deepEqual(selectedItems('core,prayer,invalid,prayer','sunday'),['prayer','core']);
 });
 
-test('2026 rosters distinguish starts and stops from small changes among returning people', () => {
-  assert.equal(changeBand(0,1),'more');
-  assert.equal(changeBand(1,0),'less');
-  assert.equal(changeBand(0,0),null);
-  assert.deepEqual([-11,-10,-6,-5,0,5,6,10,11].map(delta=>changeBand(12,12+delta)),
-    ['less','less','less','steady','steady','steady','more','more','more']);
+test('attendance cohorts include each qualifying person and allow overlapping labels', () => {
+  const cases=[
+    [0,0,[]], [1,1,[]], [0,1,['new']], [1,2,['new']], [1,6,['new','more']],
+    [2,6,[]], [2,7,['more']], [10,10,[]], [10,11,[]], [11,11,['steady']],
+    [11,15,['steady']], [11,16,['more','steady']], [16,11,['steady','less']],
+    [10,6,[]], [10,5,['less']], [1,0,['less']], [4,0,['less']]
+  ];
+  for (const [before,after,expected] of cases) {
+    assert.deepEqual(changeBandsFor(before,after),expected,`${before} → ${after}`);
+  }
 });
 
 test('Sunday removes four distinct weeks even with ties and uses retained weeks for month averages', () => {

@@ -14,7 +14,7 @@ export function coreCategory(before,after,threshold) {
 }
 function personCard(p,groups,roles,possible) {
   const li=node('li',undefined,'core-person');
-  li.append(node('strong',p.name),node('small',groups[p.group]+' · '+roles[p.age]));
+  li.append(node('strong',p.name),node('small',groups[p.group]+' · '+(p.district || '小區未註明')+' · '+roles[p.age]));
   for (const [i,counts] of p.counts.entries()) {
     const sum=total(counts), year=node('div',undefined,'core-year');
     const percent=(100*sum/possible).toLocaleString('zh-TW',{maximumFractionDigits:1});
