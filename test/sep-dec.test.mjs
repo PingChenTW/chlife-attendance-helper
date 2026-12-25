@@ -23,9 +23,9 @@ test('multiple report items survive link sharing, including an explicitly empty 
 
 test('attendance cohorts include each qualifying person and allow overlapping labels', () => {
   const cases=[
-    [0,0,[]], [1,1,[]], [0,1,['new']], [1,2,['new']], [1,6,['new','more']],
-    [2,6,[]], [2,7,['more']], [10,10,[]], [10,11,[]], [11,11,['steady']],
-    [11,15,['steady']], [11,16,['more','steady']], [16,11,['steady','less']],
+    [0,0,[]], [1,1,[]], [0,2,[]], [1,3,[]], [0,3,['new','more']], [1,4,['new','more']],
+    [2,4,[]], [2,5,['more']], [10,10,[]], [10,11,[]], [11,11,['steady']],
+    [11,13,['steady']], [11,14,['more','steady']], [16,11,['steady','less']],
     [10,6,[]], [10,5,['less']], [1,0,[]], [4,0,[]], [5,0,['less']], [5,1,[]]
   ];
   for (const [before,after,expected] of cases) {

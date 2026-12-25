@@ -1,9 +1,10 @@
 import { metrics } from './model.js';
 
 export const profileItems = [...metrics, ['core','中幹']];
+const minimumIncrease = 3;
 const changeBands = [
-  ['new','新人或恢復','2025 年 0 或 1 次，2026 年比去年多。','up'],
-  ['more','2026 出席增加','比 2025 年同期多 5 次以上。','up'],
+  ['new','新人或恢復',`2025 年同期出席 0 或 1 次，且 2026 年多來至少 ${minimumIncrease} 次。`,'up'],
+  ['more','2026 出席增加',`比 2025 年同期多來至少 ${minimumIncrease} 次。`,'up'],
   ['steady','堅定持續','2025、2026 年同期各有 11 次以上。','flat'],
   ['less','2026 出席減少','2025 年同期至少 5 次，且 2026 年比去年少至少 5 次。','down']
 ];
@@ -43,8 +44,10 @@ function ageChart(distribution,roles,metric) {
 }
 export function changeBandsFor(before,after) {
   const bands=[];
-  if (before<=1 && after>before) bands.push('new');
-  if (after-before>=5) bands.push('more');
+  if (after-before>=minimumIncrease) {
+    if (before<=1) bands.push('new');
+    bands.push('more');
+  }
   if (before>=11 && after>=11) bands.push('steady');
   if (before-after>=5) bands.push('less');
   return bands;
