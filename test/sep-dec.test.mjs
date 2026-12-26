@@ -23,6 +23,29 @@ test('district, group and church counts use the same classified roster', () => {
   assert.equal(tree.groups[3].counts.new,0);
 });
 
+test('all seven roles partition the same classified people across districts, including unreported roles', () => {
+  const roles=['兒童','青少年','大專','青職','中壯','年長','未註明'];
+  const people=[
+    {name:'例○甲',group:1,district:'甲區',age:1,counts:[0,3]},
+    {name:'例○甲',group:2,district:'乙區',age:1,counts:[1,4]},
+    {group:2,district:'乙區',age:4,counts:[11,14]},
+    {group:1,district:null,age:6,counts:[11,11]},
+    {group:2,district:null,age:null,counts:[5,0]},
+    {group:2,district:null,age:0,counts:[0,2]}
+  ];
+  const bands=['new','more','steady','less'].map(id=>({id}));
+  const catalog=districtCatalog(['全召會','一','二'],[people]);
+  const tree=summarizeRoster(people,catalog,bands,p=>changeBandFor(...p.counts),roles);
+  assert.deepEqual(tree.roles.map(r=>r.name),roles);
+  assert.deepEqual(tree.roles[1].members.get('new'),people.slice(0,2));
+  assert.equal(tree.roles[4].counts.more,1);
+  assert.equal(tree.roles[6].counts.steady,1);
+  assert.equal(tree.roles[6].counts.less,1);
+  assert.equal(tree.roles[0].members.size,0);
+  for (const {id} of bands)
+    assert.equal(tree.roles.reduce((sum,r)=>sum+r.counts[id],0),tree.counts[id]);
+});
+
 test('70% across 16 paired weeks requires 34 of 48 attendance opportunities', () => {
   const threshold=coreThreshold(16), edge=[16,2,16], below=[15,2,16], none=[0,0,0];
   assert.equal(threshold,34);

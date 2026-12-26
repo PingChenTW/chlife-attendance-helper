@@ -1,5 +1,7 @@
 # 一起點名
 
+在「各項 · 人位增減」切換到「依身分別」，可按兒童、青少年、大專、青職、中壯、年長及未註明查看全召會各類人數。點身分再點增減分類，可展開圈名、大組、小區及兩年的次數。[查看身分別名單](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?peopleView=role#people-change)
+
 [9–12 月統計主畫面](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)依序顯示九項總覽、逐週折線圖、八組比較、年齡分布及人位增減。在總覽勾選項目即可同步切換後面四區，中幹遮名名單在人位增減下方。
 
 9–12 月的 2025 年生命讀經人數來自當年 Excel 週報，可查看全召會及八個大組的週平均、逐週和逐月比較。該週報僅有彙總人數。

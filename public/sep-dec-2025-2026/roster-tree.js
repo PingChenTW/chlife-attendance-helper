@@ -10,24 +10,31 @@ export function districtCatalog(groups,rosters) {
     Number(a===unassigned)-Number(b===unassigned) || collator.compare(a,b)));
 }
 
-export function summarizeRoster(people,catalog,bands,classify) {
+export function summarizeRoster(people,catalog,bands,classify,roleNames=[]) {
   const emptyCounts=()=>Object.fromEntries(bands.map(b=>[b.id,0]));
+  const bucket=name=>({name,counts:emptyCounts(),members:new Map()});
+  const roles=roleNames.map(bucket);
+  const unknown=roles[roleNames.indexOf('未註明')];
   const counts=emptyCounts();
   const groups=catalog.map(names=>({
     counts:emptyCounts(),
-    districts:new Map(names.map(name=>[name,{counts:emptyCounts(),members:new Map()}]))
+    districts:new Map(names.map(name=>[name,bucket(name)]))
   }));
+  function addMember(bucket,id,person) {
+    bucket.counts[id]++;
+    if (!bucket.members.has(id)) bucket.members.set(id,[]);
+    bucket.members.get(id).push(person);
+  }
   for (const p of people) {
     const id=classify(p);
     if (id==null) continue;
     const group=groups[p.group],district=group.districts.get(p.district || unassigned);
     counts[id]++;
     group.counts[id]++;
-    district.counts[id]++;
-    if (!district.members.has(id)) district.members.set(id,[]);
-    district.members.get(id).push(p);
+    addMember(district,id,p);
+    if (roles.length) addMember(roles[p.age] ?? unknown,id,p);
   }
-  return {counts,groups};
+  return {counts,groups,roles};
 }
 
 function el(tag,cls,text) {
@@ -51,6 +58,40 @@ function branch(level,name,counts,bands) {
   return details;
 }
 
+function onFirstOpen(detail,render) {
+  function toggle() {
+    if (!detail.open) return;
+    detail.removeEventListener('toggle',toggle);
+    render();
+  }
+  detail.addEventListener('toggle',toggle);
+}
+
+function memberBranch(level,bucket,bands,makeList) {
+  const detail=branch(level,bucket.name,bucket.counts,bands);
+  onFirstOpen(detail,()=>{
+    const body=el('div','roster-names');
+    for (const {id,label,color} of bands) {
+      const members=bucket.members.get(id);
+      if (!members) continue;
+      const section=el('details');
+      section.dataset.band=id;
+      const summary=el('summary','roster-category');
+      const action=el('span','roster-action');
+      action.setAttribute('aria-hidden','true');
+      summary.append(el('strong','roster-label '+color,label+'（'+members.length+' 人）'),action);
+      section.append(summary);
+      const addList=()=>section.append(makeList(members,id,level));
+      if (level==='role') onFirstOpen(section,addList);
+      else addList();
+      body.append(section);
+    }
+    if (!body.childElementCount) body.append(el('p','hint','此分類沒有符合者。'));
+    detail.append(body);
+  });
+  return detail;
+}
+
 export function renderRosterTree(tree,bands,groupNames,openGroups,makeList) {
   const box=el('div','roster-tree');
   box.style.setProperty('--bands',String(bands.length));
@@ -64,32 +105,11 @@ export function renderRosterTree(tree,bands,groupNames,openGroups,makeList) {
     const group=tree.groups[g],groupDetail=branch('group',groupNames[g],group.counts,bands);
     groupDetail.dataset.group=String(g);
     groupDetail.open=openGroups.has(g);
-    for (const [name,district] of group.districts) {
-      const detail=branch('district',name,district.counts,bands);
-      detail.addEventListener('toggle',()=>{
-        if (!detail.open || detail.childElementCount>1) return;
-        const body=el('div','roster-names');
-        for (const {id,label,color} of bands) {
-          const members=district.members.get(id);
-          if (!members) continue;
-          const section=el('details');
-          section.dataset.band=id;
-          const title=label+'（'+members.length+' 人）';
-          const summary=el('summary','roster-category');
-          const action=el('span','roster-action');
-          action.setAttribute('aria-hidden','true');
-          summary.append(el('strong','roster-label '+color,title),action);
-          section.append(summary,makeList(members,id));
-          body.append(section);
-        }
-        if (!body.childElementCount) body.append(el('p','hint','本小區沒有符合者。'));
-        detail.append(body);
-      });
-      groupDetail.append(detail);
-    }
+    for (const district of group.districts.values()) groupDetail.append(memberBranch('district',district,bands,makeList));
     if (!group.districts.size) groupDetail.append(el('p','hint','本組無小區紀錄。'));
     church.append(groupDetail);
   }
+  for (const role of tree.roles) church.append(memberBranch('role',role,bands,makeList));
   box.append(header,church);
   return box;
 }

@@ -64,6 +64,11 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .age-line { display:grid; grid-template-columns:auto minmax(12px,1fr) auto; align-items:center; gap:.1rem .4rem; font-size:.9rem }
 .age-line .frequency { grid-column:3; justify-self:end; color:var(--muted); line-height:1.1; margin-bottom:.2rem }
 .roster-tree { margin-top:.75rem }
+#people-view { display:flex; flex-wrap:wrap; gap:.45rem; margin:.6rem 0; padding:0; border:0 }
+#people-view label { display:flex; align-items:center; gap:.4rem; min-height:44px; padding:.4rem .8rem; border:1px solid var(--line); border-radius:.45rem; background:#fffefa; font-size:1rem; cursor:pointer }
+#people-view label:has(:checked) { background:#e2ece5; border-color:var(--new) }
+#people-view input { margin:0; accent-color:var(--new) }
+#change-panels:not([data-view="role"]) .roster-role,#change-panels[data-view="role"] .roster-group { display:none }
 .roster-tree details { margin:0; padding:0; border:0 }
 .roster-row { display:grid; grid-template-columns:minmax(5.5rem,1.25fr) repeat(var(--bands),minmax(0,1fr)); gap:.15rem; align-items:center; padding:.6rem .45rem; line-height:1.35 }
 .roster-columns { text-align:center; font-weight:650; font-size:.86rem; color:var(--muted) }
@@ -74,7 +79,7 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .roster-label::before { content:''; flex:none; width:.43rem; height:.43rem; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg) }
 .roster-tree details[open]>summary .roster-label::before,.core-panel[open]>summary .roster-label::before { transform:rotate(45deg) }
 .roster-church>summary { background:#e2ece5; font-weight:700 }
-.roster-group>summary { background:#f5f5ee }
+.roster-group>summary,.roster-role>summary { background:#f5f5ee }
 .roster-district .roster-label { padding-left:.55rem }
 .roster-number { text-align:center; font-weight:650; font-variant-numeric:tabular-nums }
 .roster-unit { margin-left:.1em; font-size:.72em; font-weight:500 }

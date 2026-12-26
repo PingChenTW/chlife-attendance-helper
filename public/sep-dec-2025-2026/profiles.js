@@ -49,11 +49,12 @@ export function changeBandFor(before,after) {
   if (before>=11 && after>=11) return 'steady';
   return null;
 }
-function personRow(person, roles, metric) {
+function personRow(person, roles, metric, groupName) {
   const [before,after]=person.counts;
   const delta=after-before;
   const row=element('li');
-  row.append(element('strong',person.name),element('small',(person.district || '小區未註明')+' · '+roles[person.age]));
+  const location=[groupName,person.district || '小區未註明',roles[person.age] ?? '未註明'].filter(Boolean).join(' · ');
+  row.append(element('strong',person.name),element('small',location));
   const years=element('div',undefined,'person-years');
   years.append(element('span','2025　'+before+' 次'),element('span','→'),element('span','2026　'+after+' 次'));
   const label=delta===0?'次數相同':(delta>0?'多 ':'少 ')+Math.abs(delta)+' 次';
@@ -97,12 +98,12 @@ export function createChangePanel(metric,name,people,catalog,groups,roles,openGr
     panel.append(element('p',aggregateYear+' 年週報只有各大組人數，缺少逐人點名，無法判定個人出席增減。','hint'));
     return panel;
   }
-  const tree=summarizeRoster(people,catalog,changeBands,p=>changeBandFor(...p.counts));
-  panel.append(renderRosterTree(tree,changeBands,groups,openGroups,(members,band)=>{
+  const tree=summarizeRoster(people,catalog,changeBands,p=>changeBandFor(...p.counts),roles);
+  panel.append(renderRosterTree(tree,changeBands,groups,openGroups,(members,band,level)=>{
     const score=p=>band==='steady'?p.counts[1]:Math.abs(p.counts[1]-p.counts[0]);
     members.sort((a,b)=>score(b)-score(a) || b.counts[1]-a.counts[1] || a.name.localeCompare(b.name,'zh-Hant'));
     const list=element('ul',undefined,'change-roster');
-    list.append(...members.map(p=>personRow(p,roles,metric)));
+    list.append(...members.map(p=>personRow(p,roles,metric,level==='role' ? groups[p.group] : null)));
     return list;
   }));
   if (metric==='core') {

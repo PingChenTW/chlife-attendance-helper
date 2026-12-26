@@ -197,6 +197,7 @@ function render() {
 }
 function renderPeople() {
   const container=byId('change-panels');
+  byId('people-view').hidden=!chosen.some(key=>!source.aggregateOnly?.[key]);
   let index=0;
   for (const [key,name] of profileItems) {
     let panel=changePanels.get(key);
@@ -214,6 +215,14 @@ function renderPeople() {
 }
 function initPeople() {
   peopleDistricts=districtCatalog(source.groups,[...Object.values(rosters),core.review]);
+  const viewPicker=byId('people-view');
+  const view=new URLSearchParams(location.search).get('peopleView')==='role' ? 'role' : 'area';
+  viewPicker.querySelector('input[value="'+view+'"]').checked=true;
+  byId('change-panels').dataset.view=view;
+  viewPicker.addEventListener('change',event=>{
+    byId('change-panels').dataset.view=event.target.value;
+    updateLink();
+  });
   byId('people-change').addEventListener('toggle',event=>{
     const detail=event.target;
     if (!detail.matches('.roster-group')) return;
@@ -229,6 +238,8 @@ function initPeople() {
 function updateLink() {
   const group=Number(groupInput.value);
   const url=new URL(location.href);
+  if (byId('change-panels').dataset.view==='role') url.searchParams.set('peopleView','role');
+  else url.searchParams.delete('peopleView');
   if (openPeopleGroups.size) url.searchParams.set('peopleGroup',[...openPeopleGroups].sort().join(','));
   else if (group) url.searchParams.set('peopleGroup','0');
   else url.searchParams.delete('peopleGroup');
