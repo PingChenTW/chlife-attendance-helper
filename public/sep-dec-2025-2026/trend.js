@@ -67,7 +67,7 @@ export function createTrend(container, picker, valuesBox) {
         const marker = omitted
           ? svgNode('path',{d:'M'+px+' '+(py-5)+' l5 5 -5 5 -5 -5 Z',class:'point trimmed'})
           : svgNode('circle',{cx:px,cy:py,r:2.5,class:'point'});
-        marker.append(svgNode('title',{},(2025+year)+' 年第 '+week+' 週　'+value+' '+unit+(omitted?'（'+omitted+'，平均剔除）':'')));
+        marker.append(svgNode('title',{},(2025+year)+' 年第 '+week+' 週　'+value+' '+unit+(omitted?'（全召會'+omitted+'，平均剔除）':'')));
         series.append(marker);
       }
       series.prepend(svgNode('path',{d:path,class:'trend-line'}));
@@ -95,7 +95,7 @@ export function createTrend(container, picker, valuesBox) {
       item.append(label,value);
       if (s.omitted || !paired && s.value !== null) {
         const note=document.createElement('small');
-        note.textContent=s.omitted?s.omitted+'兩週之一 · 平均剔除':'未納入同期比較';
+        note.textContent=s.omitted?'全召會'+s.omitted+'兩週之一 · 平均剔除':'未納入同期比較';
         item.append(note);
       }
       return item;

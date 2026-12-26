@@ -29,10 +29,14 @@ export function pairWeeks(source, group, metric) {
   return result;
 }
 
-export function summarize(series, metric) {
+export function summarize(series, metric, churchSundayPeriod) {
   let kept = series;
   let excluded = [];
-  if (metric === 'sunday') {
+  if (metric === 'sunday' && churchSundayPeriod) {
+    const keptDates=new Set(churchSundayPeriod.kept.map(w=>w.date));
+    kept=series.filter(w=>keptDates.has(w.date));
+    excluded=churchSundayPeriod.excluded;
+  } else if (metric === 'sunday') {
     const ranked = [...series].sort((a,b) => a.value - b.value || a.date.localeCompare(b.date));
     if (ranked.length > 4) {
       excluded = [...ranked.slice(0,2).map(x => ({...x, kind:'最低'})),

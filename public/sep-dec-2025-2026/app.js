@@ -23,10 +23,11 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric, peopleDistricts;
+let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric, peopleDistricts, churchSundays;
 const panels = new Map(), cards = new Map(), changePanels = new Map();
 function results(group, key) {
-  return pairWeeks(source, group, key).map(weeks => summarize(weeks, key));
+  if (key==='sunday' && group===0) return churchSundays;
+  return pairWeeks(source,group,key).map((weeks,y)=>summarize(weeks,key,key==='sunday' ? churchSundays[y] : undefined));
 }
 function deltaLabel(a, b, key) {
   const {delta, rate} = change(a,b);
@@ -135,7 +136,7 @@ function showWeekly(group,key,name,pair,panel,updateTrend) {
       if (item) {
         const sample = trendWeeks[index].samples[i];
         box.append(el('small',md(item.date)),el('b',fmt(sample.value,0)));
-        if (sample.omitted) box.append(el('small',sample.omitted+' · 剔除','omitted'));
+        if (sample.omitted) box.append(el('small','全召會'+sample.omitted+' · 剔除','omitted'));
         if (key === 'home') box.append(el('small','出 ' + fmt(weeklyValue(source,item,group,'homeOut'),0) + ' ／ 受 ' + fmt(weeklyValue(source,item,group,'homeIn'),0)));
         if (!newer.has(w.week)) box.append(el('small','未納入同期'));
       } else box.append(el('small','待結週'));
@@ -154,7 +155,7 @@ function groupPanel(key,name,group) {
   const table=makeTable(['範圍','2025','2026','增減'],rows);
   table.tBodies[0].rows[group].classList.add('selected');
   const note=measure(key)+'（'+unit(key)+'）';
-  panel.append(el('h3',name),el('p',note+(key==='sunday'?'。各組按自己的出席剔除四週。':''),'hint'),table);
+  panel.append(el('h3',name),el('p',note+(key==='sunday'?'。各大組共用當年全召會主日人數最高兩週、最低兩週的剔除日期。':''),'hint'),table);
   return panel;
 }
 function render() {
@@ -177,12 +178,12 @@ function render() {
     })):pair.map((period,y)=>agePeriod(source.fields,ages,group,key,period,aggregateYear===2025+y));
     distributions[key]={years,aggregateYear,measure:measure(key),unit:unit(key),places:places(key),weeks:pair[0].count};
     const note= key==='core'?'每點為該年同期達標中幹中，該週出席主日、禱告或小排至少一次的人數。同人同週只計一人。':
-      key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，平均各剔除最高及最低兩週。':
+      key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，菱形標示當年全召會人數最高兩週及最低兩週，計算週平均時剔除。':
       key==='baptism'?'每點為當週受浸人數，期間合計採全部同期週。':
       '每點為當週'+(key==='home'?'出訪與受訪合計人次':'出席人數')+'，週平均採全部 '+pair[0].compared+' 個同期週。';
     panel.querySelector('.trend-note').textContent=scope+'｜'+note;
     panel.querySelector('.marker-key').hidden=key!=='sunday';
-    panel.querySelector('.month-note').textContent=key==='sunday'?'先剔除整段期間的四週，再依月份計算保留週平均。':
+    panel.querySelector('.month-note').textContent=key==='sunday'?'先剔除當年全召會的四週，再按各月保留週次計算平均。':
       key==='baptism'?'每月合計受浸人數。':key==='core'?'每月平均每週有出席的同期中幹人數。':'每月按配對週計算週平均。';
     showWeekly(group,key,name,pair,panel,trend);
     showMonths(panel,pair,key==='core'?'core-week-average':key);
@@ -279,6 +280,7 @@ async function start() {
   activeMetric=chosen.includes(fallback)?fallback:chosen[0];
   for(const [key,name] of profileItems) addItem(key,name);
   const [a,b] = pairWeeks(source,0,'sunday');
+  churchSundays=[a,b].map(weeks=>summarize(weeks,'sunday'));
   byId('coverage').textContent = '同期各 ' + a.length + ' 週｜2025/' + md(a[0].date) + '–' + md(a.at(-1).date) +
     '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');

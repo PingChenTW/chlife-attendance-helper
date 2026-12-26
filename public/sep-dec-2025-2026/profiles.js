@@ -83,7 +83,7 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
     const counts=element('p',undefined,'profile-totals');
     distribution.years.forEach((year,i)=>counts.append(element('b',(2025+i)+' 同期　'+format(year.total,distribution.places)+' '+distribution.unit)));
     const period=id==='core'?'兩期分別按達標人數計算。':id==='baptism'?'按同期受浸紀錄加總。':
-      (id==='sunday'?'各年齡層共用總覽剔除四週後保留的 ':'各年齡層共用總覽的 ')+distribution.weeks+' 個同期週。';
+      (id==='sunday'?'各年齡層共用全召會剔除四週後保留的 ':'各年齡層共用總覽的 ')+distribution.weeks+' 個同期週。';
     const coverage=distribution.aggregateYear?' '+distribution.aggregateYear+' 年週報只提供大組人數，未提供年齡分布。':'';
     agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年同期占比。'+coverage,'hint'),ageChart(distribution,roles,id));
     ages.push(agePanel);

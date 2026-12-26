@@ -81,6 +81,18 @@ test('Sunday removes four distinct weeks even with ties and uses retained weeks 
   assert.equal(summarize(series([4, 4, 4, 4]), 'sunday').value, null);
 });
 
+test('group Sunday averages and months use the church dates even when group extremes fall in other weeks', () => {
+  const dates=['09-07','09-14','10-05','10-12','11-02','11-09','12-07','12-14'];
+  const weeks=values=>dates.map((day,i)=>({date:'2025-'+day,value:values[i]}));
+  const church=summarize(weeks([100,110,120,130,140,150,160,170]),'sunday');
+  const local=weeks([20,30,1,2,80,90,40,50]);
+  const group=summarize(local,'sunday',church);
+  assert.deepEqual(group.excluded,church.excluded);
+  assert.deepEqual(group.kept,local.slice(2,6));
+  assert.equal(group.value,43.25);
+  assert.deepEqual(group.months,[{value:null,count:0},{value:1.5,count:2},{value:85,count:2},{value:null,count:0}]);
+});
+
 test('visits are weekly person-times, baptisms are period totals and zero bases have no percent', () => {
   assert.equal(summarize(series([0, 3, 6]), 'home').value, 3);
   assert.equal(summarize(series([0, 3, 6]), 'baptism').value, 9);
