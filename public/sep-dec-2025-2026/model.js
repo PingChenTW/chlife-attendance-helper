@@ -11,6 +11,8 @@ function rowValue(fields, row, metric) {
 }
 
 export function weeklyValue(source, week, group, metric) {
+  const totals=source.aggregateOnly?.[metric];
+  if (totals && week?.date.startsWith(totals.year+'-')) return totals.weeks[week.date]?.[group] ?? null;
   return rowValue(source.fields,week?.rows[group],metric);
 }
 
@@ -52,10 +54,10 @@ export function summarize(series, metric) {
   return {value:aggregate(kept), count:kept.length, compared:series.length, months, excluded, kept};
 }
 
-export function agePeriod(fields,ages,group,metric,period) {
+export function agePeriod(fields,ages,group,metric,period,aggregateOnly=false) {
   const divisor=metric==='baptism'?1:period.count;
   const bands=ages.roles.map((_,age)=>{
-    const visits=period.kept.map(w=>rowValue(fields,ages.weeks[w.date]?.[group]?.[age],metric));
+    const visits=aggregateOnly?[]:period.kept.map(w=>rowValue(fields,ages.weeks[w.date]?.[group]?.[age],metric));
     if (!visits.length || visits.includes(null)) return {value:null,display:null,frequency:null};
     const frequency=visits.reduce((n,v)=>n+v,0);
     const value=frequency/divisor;

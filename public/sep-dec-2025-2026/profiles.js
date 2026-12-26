@@ -83,15 +83,20 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
     distribution.years.forEach((year,i)=>counts.append(element('b',(2025+i)+' 同期　'+format(year.total,distribution.places)+' '+distribution.unit)));
     const period=id==='core'?'兩期分別按達標人數計算。':id==='baptism'?'按同期受浸紀錄加總。':
       (id==='sunday'?'各年齡層共用總覽剔除四週後保留的 ':'各年齡層共用總覽的 ')+distribution.weeks+' 個同期週。';
-    agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年同期占比。','hint'),ageChart(distribution,roles,id));
+    const coverage=distribution.aggregateYear?' '+distribution.aggregateYear+' 年週報只提供大組人數，未提供年齡分布。':'';
+    agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年同期占比。'+coverage,'hint'),ageChart(distribution,roles,id));
     ages.push(agePanel);
 
   }
   document.getElementById('age-panels').replaceChildren(...ages);
 }
 
-export function createChangePanel(metric,name,people,catalog,groups,roles,openGroups) {
+export function createChangePanel(metric,name,people,catalog,groups,roles,openGroups,aggregateYear) {
   const panel=profilePanel(metric,name,'2025／2026');
+  if (aggregateYear) {
+    panel.append(element('p',aggregateYear+' 年週報只有各大組人數，缺少逐人點名，無法判定個人出席增減。','hint'));
+    return panel;
+  }
   const tree=summarizeRoster(people,catalog,changeBands,p=>changeBandFor(...p.counts));
   panel.append(renderRosterTree(tree,changeBands,groups,openGroups,(members,band)=>{
     const score=p=>band==='steady'?p.counts[1]:Math.abs(p.counts[1]-p.counts[0]);

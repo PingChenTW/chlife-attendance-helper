@@ -83,6 +83,18 @@ test('Sunday age composition uses the scope’s retained weeks and regular Sunda
   assert.deepEqual(result.bands.map(b=>[b.value,b.frequency]),[[5,10],[5,10]]);
 });
 
+test('aggregate-only weeks supply group counts without inventing ages or filling missing dates', () => {
+  const weeks=[{date:'2025-09-07',week:36,rows:[[0],[0]]},{date:'2025-09-14',week:37,rows:[[0],[0]]},
+    {date:'2026-09-06',week:36,rows:[[40],[12]]},{date:'2026-09-13',week:37,rows:[[36],[11]]}];
+  const source={fields:['lifeStudy'],weeks,aggregateOnly:{lifeStudy:{year:2025,weeks:{'2025-09-07':[30,9]}}}};
+  const paired=pairWeeks(source,1,'lifeStudy');
+  assert.deepEqual(paired.map(seq=>seq.map(p=>p.value)),[[9],[12]]);
+  const ages={roles:['adult'],weeks:{'2025-09-07':[[[0]],[[0]]]}};
+  const report=agePeriod(source.fields,ages,1,'lifeStudy',summarize(paired[0],'lifeStudy'),true);
+  assert.equal(report.total,9);
+  assert.deepEqual(report.bands,[{value:null,display:null,frequency:null}]);
+});
+
 test('displayed age averages sum to the rounded headline and a missing role stays unknown', () => {
   const weeks=series([1,1,1]);
   const ages={roles:['a','b','c'],weeks:Object.fromEntries(weeks.map(({date},i)=>

@@ -171,10 +171,11 @@ function render() {
     panel.hidden=!input.checked;
     if (!input.checked) continue;
     const pair=results(group,key);
+    const aggregateYear=source.aggregateOnly?.[key]?.year;
     const years=key==='core'?[a,b].map((total,y)=>({
       total,bands:profiles.core[group].map(row=>({value:row[y],display:row[y],frequency:row[2+y]}))
-    })):pair.map(period=>agePeriod(source.fields,ages,group,key,period));
-    distributions[key]={years,measure:measure(key),unit:unit(key),places:places(key),weeks:pair[0].count};
+    })):pair.map((period,y)=>agePeriod(source.fields,ages,group,key,period,aggregateYear===2025+y));
+    distributions[key]={years,aggregateYear,measure:measure(key),unit:unit(key),places:places(key),weeks:pair[0].count};
     const note= key==='core'?'每點為該年同期達標中幹中，該週出席主日、禱告或小排至少一次的人數。同人同週只計一人。':
       key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，平均各剔除最高及最低兩週。':
       key==='baptism'?'每點為當週受浸人數，期間合計採全部同期週。':
@@ -201,7 +202,7 @@ function renderPeople() {
     let panel=changePanels.get(key);
     const selected=chosen.includes(key);
     if (!panel && selected) {
-      panel=createChangePanel(key,name,rosters[key],peopleDistricts,source.groups,ages.roles,openPeopleGroups);
+      panel=createChangePanel(key,name,rosters[key],peopleDistricts,source.groups,ages.roles,openPeopleGroups,source.aggregateOnly?.[key]?.year);
       changePanels.set(key,panel);
       container.insertBefore(panel,container.children[index] || null);
     }
