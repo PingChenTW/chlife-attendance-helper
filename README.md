@@ -1,5 +1,7 @@
 # 一起點名
 
+9–12 月比較頁的「統計範圍」決定比較表的層級。選全召會可比較八個大組，選個別大組可在同一位置查看該組合計及各小區的兩年數字、差額與增減比例。[第六大組主日小區比較](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?group=6&items=sunday#group-comparison)
+
 在「各項 · 人位增減」切換到「依身分別」，可按兒童、青少年、大專、青職、中壯、年長及未註明查看全召會各類人數。點身分再點增減分類，可展開圈名、大組、小區及兩年的次數。[查看身分別名單](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?peopleView=role#people-change)
 
 [9–12 月統計主畫面](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)依序顯示九項總覽、逐週折線圖、八組比較、年齡分布及人位增減。在總覽勾選項目即可同步切換後面四區，中幹遮名名單在人位增減下方。

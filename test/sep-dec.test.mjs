@@ -1,11 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pairWeeks, summarize, agePeriod, change } from '../public/sep-dec-2025-2026/model.js';
+import { readFile } from 'node:fs/promises';
+import { pairWeeks, summarize, agePeriod, change, districtValues } from '../public/sep-dec-2025-2026/model.js';
 import { coreCategory, coreThreshold } from '../public/sep-dec-2025-2026/core.js';
 import { selectedItems, changeBandFor } from '../public/sep-dec-2025-2026/profiles.js';
 import { districtCatalog, summarizeRoster } from '../public/sep-dec-2025-2026/roster-tree.js';
 
 const series = values => values.map((value, i) => ({ date: '2026-11-' + String(i + 1).padStart(2, '0'), value }));
+
+test('district rows use the parent’s retained weeks, distinguish unknown from zero, and total visits and baptisms', () => {
+  const fields=['sunday','homeOut','homeIn','baptism','lifeStudy'];
+  const district={weeks:{a:[17,1,4,2,null],b:[39,0,1,1,null],c:[0,1,1,0,0]},core:[2,3]};
+  const periods=[{kept:[{date:'a'},{date:'b'}]},{kept:[{date:'c'}]}];
+  assert.deepEqual(districtValues(district,fields,'sunday',periods),[28,0]);
+  assert.deepEqual(districtValues(district,fields,'home',periods),[3,2]);
+  assert.deepEqual(districtValues(district,fields,'baptism',periods),[3,0]);
+  assert.deepEqual(districtValues(district,fields,'lifeStudy',periods),[null,0]);
+  assert.deepEqual(districtValues(district,fields,'core',periods),[2,3]);
+  const partial={...district,weeks:{b:district.weeks.b}};
+  assert.deepEqual(districtValues(partial,fields,'sunday',periods),[19.5,null]);
+});
+
+test('published district figures reconcile to each paired group-week and withhold aggregate-only years', async () => {
+  const load=async file=>JSON.parse(await readFile(new URL('../public/sep-dec-2025-2026/'+file,import.meta.url),'utf8'));
+  const [weekly,districts]=await Promise.all([load('weekly.json'),load('districts.json')]);
+  const pairedDates=new Set(pairWeeks(weekly,0,'sunday').flat().map(w=>w.date));
+  assert.deepEqual(districts.fields,weekly.fields);
+  for (const week of weekly.weeks.filter(w=>pairedDates.has(w.date))) {
+    for (let g=1;g<weekly.groups.length;g++) {
+      const rows=Object.values(districts.groups[g]).map(d=>d.weeks[week.date]).filter(Boolean);
+      assert(rows.length>0,week.date+' '+weekly.groups[g]);
+      weekly.fields.forEach((field,i)=>{
+        if (weekly.aggregateOnly?.[field]?.year===Number(week.date.slice(0,4)))
+          assert(rows.every(row=>row[i]===null));
+        else {
+          assert(rows.every(row=>Number.isInteger(row[i]) && row[i]>=0));
+          assert.equal(rows.reduce((sum,row)=>sum+row[i],0),week.rows[g][i],week.date+' '+weekly.groups[g]+' '+field);
+        }
+      });
+    }
+  }
+});
 
 test('district, group and church counts use the same classified roster', () => {
   const people=[

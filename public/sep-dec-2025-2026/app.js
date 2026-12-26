@@ -1,4 +1,4 @@
-import { weeklyValue, pairWeeks, summarize, agePeriod, change } from './model.js';
+import { weeklyValue, pairWeeks, summarize, agePeriod, districtValues, change } from './model.js';
 import { createTrend } from './trend.js';
 import { showCore } from './core.js';
 import { districtCatalog } from './roster-tree.js';
@@ -23,7 +23,7 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, ages, core, coreWeekly, profiles, rosters, chosen, activeMetric, peopleDistricts, churchSundays;
+let source, ages, core, coreWeekly, profiles, rosters, districts, chosen, activeMetric, peopleDistricts, churchSundays;
 const panels = new Map(), cards = new Map(), changePanels = new Map();
 function results(group, key) {
   if (key==='sunday' && group===0) return churchSundays;
@@ -146,21 +146,27 @@ function showWeekly(group,key,name,pair,panel,updateTrend) {
   });
   panel.querySelector('.weekly-table').replaceChildren(makeTable(['週次','2025（'+unit(key)+'）','2026（'+unit(key)+'）'],rows));
 }
-function groupPanel(key,name,group) {
-  const rows=source.groups.map((label,g)=>{
-    const [a,b]=periodValues(g,key);
-    return [label,fmt(a,places(key)),fmt(b,places(key)),deltaLabel(a,b,key)];
-  });
+function groupPanel(key,name,group,periods) {
+  const row=(label,[a,b])=>[label,fmt(a,places(key)),fmt(b,places(key)),
+    a===null || b===null ? '—' : deltaLabel(a,b,key)];
+  const rows=group ? [row(source.groups[group]+'合計',periodValues(group,key)),
+    ...Object.entries(districts.groups[group]).map(([label,district])=>
+      row(label,districtValues(district,districts.fields,key,periods)))] :
+    source.groups.map((label,g)=>row(label,periodValues(g,key)));
   const panel=el('article',undefined,'panel');panel.dataset.metric=key;
-  const table=makeTable(['範圍','2025','2026','增減'],rows);
-  table.tBodies[0].rows[group].classList.add('selected');
-  const note=measure(key)+'（'+unit(key)+'）';
-  panel.append(el('h3',name),el('p',note+(key==='sunday'?'。各大組共用當年全召會主日人數最高兩週、最低兩週的剔除日期。':''),'hint'),table);
+  const table=makeTable([group?'小區':'範圍','2025','2026','增減'],rows);
+  table.tBodies[0].rows[0].classList.add('selected');
+  let note=measure(key)+'（'+unit(key)+'）';
+  if (key==='sunday') note+='。各組及小區共用當年全召會剔除的四週。';
+  if (group && source.aggregateOnly?.[key]) note+='。'+source.aggregateOnly[key].year+' 年週報只有大組合計，小區人數及增減以「—」表示。';
+  panel.append(el('h3',name),el('p',note,'hint'),table);
   return panel;
 }
 function render() {
   const group=Number(groupInput.value),scope=source.groups[group];
   byId('overview').textContent=scope+' · 九項總覽';
+  byId('groups-title').textContent=group ? scope+' · 各項小區比較' : '各項 · 八組比較';
+  byId('comparison-link').textContent=group ? '小區比較' : '八組比較';
   byId('selection-status').textContent=chosen.length?'已勾選 '+chosen.length+' 項':'請在總覽勾選項目以顯示比較。';
   const tables=[], distributions={};
   for (const [key,name] of profileItems) {
@@ -187,7 +193,7 @@ function render() {
       key==='baptism'?'每月合計受浸人數。':key==='core'?'每月平均每週有出席的同期中幹人數。':'每月按配對週計算週平均。';
     showWeekly(group,key,name,pair,panel,trend);
     showMonths(panel,pair,key==='core'?'core-week-average':key);
-    tables.push(groupPanel(key,name,group));
+    tables.push(groupPanel(key,name,group,pair));
   }
   byId('group-panels').replaceChildren(...tables);
   renderAgeProfiles(distributions,chosen,group,source.groups,ages.roles);
@@ -252,7 +258,7 @@ function updateLink() {
 }
 async function start() {
   const release = new URL(import.meta.url).search;
-  [source,ages,core,profiles,coreWeekly,rosters] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json'].map(async name => {
+  [source,ages,core,profiles,coreWeekly,rosters,districts] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json','districts.json'].map(async name => {
     const response=await fetch(name + release);
     if (!response.ok) throw new Error('report');
     return response.json();

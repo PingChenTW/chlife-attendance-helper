@@ -19,7 +19,7 @@
       <fieldset id="item-picker"><legend>勾選項目，比較兩年 9–12 月同期資料（可複選）</legend>
         <div class="cards" id="cards"></div></fieldset>
       <p id="selection-status" role="status"></p>
-      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人位增減</a></nav>
+      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison" id="comparison-link">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人位增減</a></nav>
     </section>
     <section class="chapter" id="weekly-trend" aria-labelledby="trend-title">
       <h2 id="trend-title">各項 · 逐週折線圖</h2><div id="trend-panels"></div>
@@ -56,6 +56,7 @@
     <footer><details><summary>統計口徑與資料來源</summary>
       <ul><li>以正式週報週一至主日為一週，按主日日期歸月。比較時只採兩年都有數字的相同週次。</li>
       <li>主日採原站「主日」欄。原站另列於「童」欄的學齡前及國小福音朋友兒童，未計入此欄。</li>
+      <li>選擇大組時，小區比較採原站每週登錄的小區，與大組共用採計週及週平均分母。大組直屬、已結束或已刪除區排依週報另列。當期沒有列報的小區或缺少分區資料時顯示「—」。中幹則依資格名單的歸屬小區統計各年達標人數。</li>
       <li>主日週平均以各年 9–12 月的同期週為範圍，按當年全召會主日人數剔除最高兩週、最低兩週。八個大組和各身分層都採用當年全召會保留的週次。若人數相同，最低優先剔除較早週，最高優先剔除較晚週。月平均採該月保留週次，逐週折線仍顯示各週實際人數。</li>
       <li>禱告、晨興、家聚會、小排、福音出訪及生命讀經的週平均採全部有數字的同期週。家聚會按出訪與受訪人次相加，同一人當週兩項都有登錄時會計兩人次。小排與福音出訪各取自己的週報欄。</li>
       <li>年齡層按原站群組認定。兒童包括學齡前、國小；青少年包括國中、高中及舊制中學；大專對應大學；中壯合併青壯和中壯。原站未填群組另列「未註明」。</li>

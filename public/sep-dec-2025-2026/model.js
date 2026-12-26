@@ -58,6 +58,18 @@ export function summarize(series, metric, churchSundayPeriod) {
   return {value:aggregate(kept), count:kept.length, compared:series.length, months, excluded, kept};
 }
 
+export function districtValues(district,fields,metric,periods) {
+  if (metric==='core') return district.core;
+  return periods.map(({kept})=>{
+    const rows=kept.map(({date})=>district.weeks[date]).filter(Boolean);
+    if (!rows.length) return null;
+    const values=rows.map(row=>rowValue(fields,row,metric));
+    if (values.includes(null)) return null;
+    const total=values.reduce((sum,n)=>sum+n,0);
+    return metric==='baptism' ? total : total/kept.length;
+  });
+}
+
 export function agePeriod(fields,ages,group,metric,period,aggregateOnly=false) {
   const divisor=metric==='baptism'?1:period.count;
   const bands=ages.roles.map((_,age)=>{
