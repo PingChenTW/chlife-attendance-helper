@@ -69,7 +69,7 @@ function profilePanel(id,name,scope) {
   const panel=element('article',undefined,'panel profile');
   panel.dataset.metric=id;
   const heading=element('div',undefined,'section-heading');
-  heading.append(element('h3',name),element('span',scope+' · 9–12 月同期','profile-scope'));
+  heading.append(element('h3',name),element('span',scope+(id==='baptism'?' · 全年受浸':' · 9–12 月同期'),'profile-scope'));
   panel.append(heading);
   return panel;
 }
@@ -81,11 +81,11 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
     const scope=groups[group],distribution=distributions[id];
     const agePanel=profilePanel(id,name,scope);
     const counts=element('p',undefined,'profile-totals');
-    distribution.years.forEach((year,i)=>counts.append(element('b',(2025+i)+' 同期　'+format(year.total,distribution.places)+' '+distribution.unit)));
-    const period=id==='core'?'兩期分別按達標人數計算。':id==='baptism'?'按同期受浸紀錄加總。':
+    distribution.years.forEach((year,i)=>counts.append(element('b',(2025+i)+(id==='baptism' ? (i?' 至 12/27　':' 全年　') : ' 同期　')+format(year.total,distribution.places)+' '+distribution.unit)));
+    const period=id==='core'?'兩期分別按達標人數計算。':id==='baptism'?'2025 採全年，2026 統計至 12/27。':
       (id==='sunday'?'各年齡層共用全召會剔除四週後保留的 ':'各年齡層共用總覽的 ')+distribution.weeks+' 個同期週。';
     const coverage=distribution.aggregateYear?' '+distribution.aggregateYear+' 年週報只提供大組人數，未提供年齡分布。':'';
-    agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年同期占比。'+coverage,'hint'),ageChart(distribution,roles,id));
+    agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年占比。'+coverage,'hint'),ageChart(distribution,roles,id));
     ages.push(agePanel);
 
   }
@@ -96,6 +96,21 @@ export function createChangePanel(metric,name,people,catalog,groups,roles,openGr
   const panel=profilePanel(metric,name,'2025／2026');
   if (aggregateYear) {
     panel.append(element('p',aggregateYear+' 年週報只有各大組人數，缺少逐人點名，無法判定個人出席增減。','hint'));
+    return panel;
+  }
+  if (metric==='baptism') {
+    const bands=[{id:'2025',label:'2025 受浸',color:'flat'},{id:'2026',label:'2026 受浸',color:'up'}];
+    const tree=summarizeRoster(people,catalog,bands,p=>p.counts[1]?'2026':'2025',roles);
+    panel.append(element('p','此處列具名者。總覽另含姓名欄僅有訪客、福友等註記的受浸紀錄。','hint'));
+    panel.append(renderRosterTree(tree,bands,groups,openGroups,members=>{
+      const list=element('ul',undefined,'change-roster');
+      for (const p of members) {
+        const row=element('li');
+        row.append(element('strong',p.name),element('small',[groups[p.group],p.district || '小區未註明',roles[p.age]].join(' · ')));
+        list.append(row);
+      }
+      return list;
+    }));
     return panel;
   }
   const tree=summarizeRoster(people,catalog,changeBands,p=>changeBandFor(...p.counts),roles);

@@ -176,3 +176,38 @@ test('displayed age averages sum to the rounded headline and a missing role stay
   ages.weeks[weeks[0].date][0][0][0]=null;
   assert.equal(agePeriod(['prayer'],ages,0,'prayer',summary).bands[0].value,null);
 });
+
+test('annual baptism counts reconcile by week, age, district and church for both calendar years', async () => {
+  const annual=JSON.parse(await readFile(new URL('../public/sep-dec-2025-2026/annual-baptism.json',import.meta.url),'utf8'));
+  for (const [i,through] of annual.through.entries()) {
+    const year=2025+i;
+    const weeks=annual.weeks.filter(w=>w.date.startsWith(String(year)));
+    assert.equal(weeks[0].week,1);
+    assert(weeks.at(-1).date<=through);
+    assert.deepEqual(weeks.map(w=>w.week),Array.from({length:weeks.length},(_,j)=>j+1));
+    for (const w of weeks) assert.equal(w.rows[0][0],w.rows.slice(1).reduce((n,r)=>n+r[0],0));
+    for (const [g,bands] of annual.ages[i].entries()) {
+      const series=weeks.map(w=>({date:w.date,value:w.rows[g][0]}));
+      const total=summarize(series,'baptism',undefined,Array.from({length:12},(_,j)=>j+1));
+      assert.equal(total.months.length,12);
+      assert.equal(total.months.reduce((n,m)=>n+m.value,0),total.value);
+      assert.equal(total.value,bands.reduce((n,x)=>n+x,0));
+      if (g) assert.equal(total.value,Object.values(annual.districts[g]).reduce((n,x)=>n+x[i],0));
+    }
+  }
+});
+
+test('the final December week is paired and all core counts use the corresponding 70% threshold', async () => {
+  const load=async name=>JSON.parse(await readFile(new URL('../public/sep-dec-2025-2026/'+name+'.json',import.meta.url),'utf8'));
+  const [weekly,core,profiles,districts]=await Promise.all(['weekly','core','profiles','districts'].map(load));
+  const periods=pairWeeks(weekly,0,'sunday');
+  assert.deepEqual(periods.map(p=>p.at(-1).date),['2025-12-28','2026-12-27']);
+  assert.deepEqual(periods.map(p=>summarize(p,'sunday').count),[13,13]);
+  const threshold=coreThreshold(core.weeks.length);
+  assert.equal(threshold,36);
+  for (let g=1;g<=8;g++) for (const y of [0,1]) {
+    const count=core.people.concat(core.review).filter(p=>p.group===g && p.counts[y].reduce((a,b)=>a+b,0)>=threshold).length;
+    assert.equal(count,profiles.core[g].reduce((sum,a)=>sum+a[y],0));
+    assert.equal(count,Object.values(districts.groups[g]).reduce((sum,d)=>sum+d.core[y],0));
+  }
+});

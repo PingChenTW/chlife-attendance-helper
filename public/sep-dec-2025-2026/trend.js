@@ -37,8 +37,8 @@ export function createTrend(container, picker, valuesBox) {
       while (end<weeks.length && Number(weeks[end].samples[0].date.slice(5,7))===month) end++;
       const startX=Math.max(left,x(weeks[i].week)-spacing/2);
       const endX=Math.min(right,x(weeks[end-1].week)+spacing/2);
-      add('rect',{x:startX,y:top-23,width:endX-startX,height:bottom-top+23,class:'trend-month m'+(month-9)});
-      add('text',{x:(startX+endX)/2,y:top-8,'text-anchor':'middle'},month+'月');
+      add('rect',{x:startX,y:top-23,width:endX-startX,height:bottom-top+23,class:'trend-month m'+((month-1)%4)});
+      if (endX-startX>=22 || month%2===1) add('text',{x:(startX+endX)/2,y:top-8,'text-anchor':'middle'},month+'月');
       i=end;
     }
     for (let tick=scale.low; tick<=scale.high; tick+=scale.step) {

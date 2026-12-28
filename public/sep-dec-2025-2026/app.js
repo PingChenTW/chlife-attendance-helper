@@ -14,7 +14,7 @@ const md = date => date.slice(5).replace('-', '/').replace(/^0/, '');
 const unit = m => m === 'home' ? '人次' : '人';
 const places = m => m === 'baptism' || m === 'core' ? 0 : 1;
 const measure = m => ({
-  sunday:'剔除四週後的週平均', baptism:'期間受浸合計', core:'同期達標中幹', home:'出訪＋受訪 · 週平均'
+  sunday:'剔除四週後的週平均', baptism:'全年受浸人數', core:'同期達標中幹', home:'出訪＋受訪 · 週平均'
 }[m] ?? '平均每週人數');
 const signed = (n, p) => n === null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n), p);
 const el = (tag, text, cls) => {
@@ -23,9 +23,14 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let source, ages, core, coreWeekly, profiles, rosters, districts, chosen, activeMetric, peopleDistricts, churchSundays;
+let source, annual, ages, core, coreWeekly, profiles, rosters, districts, chosen, activeMetric, peopleDistricts, churchSundays;
 const panels = new Map(), cards = new Map(), changePanels = new Map();
 function results(group, key) {
+  if (key==='baptism') {
+    const months=Array.from({length:12},(_,i)=>i+1);
+    return [2025,2026].map(year=>summarize(annual.weeks.filter(w=>w.date.startsWith(String(year)))
+      .map(w=>({date:w.date,value:w.rows[group][0]})),key,undefined,months));
+  }
   if (key==='sunday' && group===0) return churchSundays;
   return pairWeeks(source,group,key).map((weeks,y)=>summarize(weeks,key,key==='sunday' ? churchSundays[y] : undefined));
 }
@@ -83,8 +88,9 @@ function showMonths(panel,pair,key) {
   const maximum = Math.max(0,...pair.flatMap(y => y.months.map(m => m.value ?? 0)));
   panel.querySelector('.months').replaceChildren(...pair[0].months.map((_,i) => {
     const [a,b] = pair.map(y => y.months[i]);
-    const box = el('article',undefined,'month m' + i);
-    box.append(el('h3',(i+9)+' 月'),bars([a.value,b.value],key,maximum,true));
+    const month = i+(key==='baptism'?1:9);
+    const box = el('article',undefined,'month m' + ((month-1)%4));
+    box.append(el('h3',month+' 月'),bars([a.value,b.value],key,maximum,true));
     const weeks = a.count === b.count ? '兩年各 ' + a.count + ' 週' :
       '2025 採 ' + a.count + ' 週 ／ 2026 採 ' + b.count + ' 週';
     box.append(el('small',weeks,'month-count'),deltaLabel(a.value,b.value,key));
@@ -119,11 +125,12 @@ function makeTable(headings, rows) {
   return table;
 }
 function showWeekly(group,key,name,pair,panel,updateTrend) {
-  const newer = new Map(source.weeks.filter(w => w.date.startsWith('2026')).map(w => [w.week,w]));
-  const older = source.weeks.filter(w => w.date.startsWith('2025') && (key!=='core' || coreWeekly[w.date]));
+  const data = key==='baptism' ? annual : source;
+  const newer = new Map(data.weeks.filter(w => w.date.startsWith('2026')).map(w => [w.week,w]));
+  const older = data.weeks.filter(w => w.date.startsWith('2025') && (key!=='core' || coreWeekly[w.date]));
   const trendWeeks = older.map(w => {
     const samples = [w,newer.get(w.week)].map((item,i) => ({
-      date:item?.date, value:weeklyValue(source,item,group,key),
+      date:item?.date, value:weeklyValue(data,item,group,key),
       omitted:item && pair[i].excluded.find(x => x.date === item.date)?.kind
     }));
     return {week:w.week, samples};
@@ -149,7 +156,11 @@ function showWeekly(group,key,name,pair,panel,updateTrend) {
 function groupPanel(key,name,group,periods) {
   const row=(label,[a,b])=>[label,fmt(a,places(key)),fmt(b,places(key)),
     a===null || b===null ? '—' : deltaLabel(a,b,key)];
-  const rows=group ? [row(source.groups[group]+'合計',periodValues(group,key)),
+  const annualDistricts = key==='baptism' && group ? annual.districts[group] : null;
+  const rows=annualDistricts ? [row(source.groups[group]+'合計',periodValues(group,key)),
+    ...Array.from(new Set([...Object.keys(districts.groups[group]),...Object.keys(annualDistricts)]),
+      label=>row(label,annualDistricts[label] ?? [0,0]))] :
+    group ? [row(source.groups[group]+'合計',periodValues(group,key)),
     ...Object.entries(districts.groups[group]).map(([label,district])=>
       row(label,districtValues(district,districts.fields,key,periods)))] :
     source.groups.map((label,g)=>row(label,periodValues(g,key)));
@@ -157,6 +168,7 @@ function groupPanel(key,name,group,periods) {
   const table=makeTable([group?'小區':'範圍','2025','2026','增減'],rows);
   table.tBodies[0].rows[0].classList.add('selected');
   let note=measure(key)+'（'+unit(key)+'）';
+  if (group && key!=='lifeStudy') note+='。換區者兩年均歸最後小區。';
   if (key==='sunday') note+='。各組及小區共用當年全召會剔除的四週。';
   if (group && source.aggregateOnly?.[key]) note+='。'+source.aggregateOnly[key].year+' 年週報只有大組合計，小區人數及增減以「—」表示。';
   panel.append(el('h3',name),el('p',note,'hint'),table);
@@ -179,18 +191,20 @@ function render() {
     if (!input.checked) continue;
     const pair=results(group,key);
     const aggregateYear=source.aggregateOnly?.[key]?.year;
-    const years=key==='core'?[a,b].map((total,y)=>({
+    const years=key==='baptism' ? annual.ages.map((scope,y)=>({
+      total:[a,b][y], bands:scope[group].map(n=>({value:n,display:n,frequency:n}))
+    })) : key==='core'?[a,b].map((total,y)=>({
       total,bands:profiles.core[group].map(row=>({value:row[y],display:row[y],frequency:row[2+y]}))
     })):pair.map((period,y)=>agePeriod(source.fields,ages,group,key,period,aggregateYear===2025+y));
     distributions[key]={years,aggregateYear,measure:measure(key),unit:unit(key),places:places(key),weeks:pair[0].count};
     const note= key==='core'?'每點為該年同期達標中幹中，該週出席主日、禱告或小排至少一次的人數。同人同週只計一人。':
       key==='sunday'?'每點為當週主日人數。兩年各有 '+pair[0].compared+' 個同期週，菱形標示當年全召會人數最高兩週及最低兩週，計算週平均時剔除。':
-      key==='baptism'?'每點為當週受浸人數，期間合計採全部同期週。':
+      key==='baptism'?'每點為該週受浸人數。2025 採全年，2026 統計至 12/27。':
       '每點為當週'+(key==='home'?'出訪與受訪合計人次':'出席人數')+'，週平均採全部 '+pair[0].compared+' 個同期週。';
     panel.querySelector('.trend-note').textContent=scope+'｜'+note;
     panel.querySelector('.marker-key').hidden=key!=='sunday';
     panel.querySelector('.month-note').textContent=key==='sunday'?'先剔除當年全召會的四週，再按各月保留週次計算平均。':
-      key==='baptism'?'每月合計受浸人數。':key==='core'?'每月平均每週有出席的同期中幹人數。':'每月按配對週計算週平均。';
+      key==='baptism'?'依週末日期歸月，加總該月各週受浸人數。':key==='core'?'每月平均每週有出席的同期中幹人數。':'每月按配對週計算週平均。';
     showWeekly(group,key,name,pair,panel,trend);
     showMonths(panel,pair,key==='core'?'core-week-average':key);
     tables.push(groupPanel(key,name,group,pair));
@@ -258,7 +272,7 @@ function updateLink() {
 }
 async function start() {
   const release = new URL(import.meta.url).search;
-  [source,ages,core,profiles,coreWeekly,rosters,districts] = await Promise.all(['weekly.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json','districts.json'].map(async name => {
+  [source,annual,ages,core,profiles,coreWeekly,rosters,districts] = await Promise.all(['weekly.json','annual-baptism.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json','districts.json'].map(async name => {
     const response=await fetch(name + release);
     if (!response.ok) throw new Error('report');
     return response.json();
@@ -288,7 +302,7 @@ async function start() {
   const [a,b] = pairWeeks(source,0,'sunday');
   churchSundays=[a,b].map(weeks=>summarize(weeks,'sunday'));
   byId('coverage').textContent = '同期各 ' + a.length + ' 週｜2025/' + md(a[0].date) + '–' + md(a.at(-1).date) +
-    '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
+    '、2026/' + md(b[0].date) + '–' + md(b.at(-1).date) + '。受浸採全年，2026 年統計至 12/27。資料核對於 ' + source.asOf.replaceAll('-','/') + '。' +
     (source.weeks.filter(w => w.date.startsWith('2025')).length > b.length ? '2026/12/27 該週待結，未列入比較。' : '');
   groupInput.disabled = false;
   groupInput.addEventListener('change',render);

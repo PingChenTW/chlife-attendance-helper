@@ -29,7 +29,7 @@ export function pairWeeks(source, group, metric) {
   return result;
 }
 
-export function summarize(series, metric, churchSundayPeriod) {
+export function summarize(series, metric, churchSundayPeriod, monthsToShow = [9,10,11,12]) {
   let kept = series;
   let excluded = [];
   if (metric === 'sunday' && churchSundayPeriod) {
@@ -51,8 +51,8 @@ export function summarize(series, metric, churchSundayPeriod) {
     const sum = weeks.reduce((n,w) => n + w.value, 0);
     return metric === 'baptism' ? sum : sum / weeks.length;
   };
-  const months = ['09','10','11','12'].map(month => {
-    const weeks = kept.filter(w => w.date.slice(5,7) === month);
+  const months = monthsToShow.map(month => {
+    const weeks = kept.filter(w => Number(w.date.slice(5,7)) === month);
     return {value:aggregate(weeks), count:weeks.length};
   });
   return {value:aggregate(kept), count:kept.length, compared:series.length, months, excluded, kept};
