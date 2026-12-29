@@ -1,5 +1,6 @@
 const byId = id => document.getElementById(id);
 const format = (value, digits = 1) => {
+  if (value === null) return '無資料';
   const places = digits === 1 && Math.abs(value) > 0 && Math.abs(value) < 0.05 ? 2 : digits;
   return value.toLocaleString('zh-TW', {minimumFractionDigits: places, maximumFractionDigits: places});
 };
@@ -13,9 +14,15 @@ const change = (first, last, digits = 1, showUnit = false) => {
 };
 
 async function openReport() {
-  const response = await fetch('./data.json');
+  const response = await fetch('./data.json' + new URL(document.currentScript.src).search);
   if (!response.ok) throw Error('Report unavailable');
   const data = await response.json();
+  const periods = [];
+  let firstWeek = 0;
+  for (const count of data.weeks) {
+    periods.push(data.weekly.slice(firstWeek, firstWeek + count));
+    firstWeek += count;
+  }
   const params = new URLSearchParams(location.search);
   const group = byId('scope');
   const measure = byId('measure');
@@ -30,28 +37,36 @@ async function openReport() {
     const digits = weekly ? 1 : 0;
     const unit = weekly ? '平均每週人數' : '各期出席人數';
     const get = (p, scope, role = -1) => {
+      if (p === 0 && data.reported2025) {
+        if (!weekly || role >= 0) return null;
+        const known = data.reported2025.map(row => row[scope]).filter(Number.isFinite);
+        return known.length ? total(known) / known.length : null;
+      }
       const row = data.summary[p][scope][key];
       return (role < 0 ? total(row) : row[role]) / (weekly ? data.weeks[p] : 1);
     };
     const totals = data.periods.map((_, p) => get(p, g));
     byId('summary-title').textContent = data.groups[g] + ' · ' + unit;
-    const recordedWeeks = [[0,52],[52,78],[78,101]].map(([a,b]) =>
-      data.weekly.slice(a,b).filter(row => total(row[g]) > 0).length);
+    const recordedWeeks = periods.map(rows => rows.filter(row => total(row[g]) > 0).length);
+    const periodNote = p => {
+      if (p === 0 && data.reported2025) return weekly ? '週報 ' + data.reported2025.filter(row => Number.isFinite(row[g])).length + '／52 週' : '缺逐人名單';
+      return '有點名 ' + recordedWeeks[p] + '／' + data.weeks[p] + ' 週';
+    };
     byId('cards').innerHTML = totals.map((n, p) =>
       '<article class="period p' + p + '"><span>' + data.periods[p] + '</span><strong>' + format(n, digits) +
-      '<em> 人</em></strong><small>' + (n ? '有點名 ' + recordedWeeks[p] + '／' + data.weeks[p] + ' 週' : '無點名紀錄') + '</small></article>').join('');
+      (n === null ? '' : '<em> 人</em>') + '</strong><small>' + periodNote(p) + '</small></article>').join('');
     byId('trend').innerHTML = '2026 下半年較上半年 ' + change(totals[1], totals[2], digits, true);
     byId('interpretation').textContent = weekly
       ? '每週同一人同一項計一次，再取各期平均。'
-      : '每期內至少出席一週的名冊人數，每人每期計一次。三期分別涵蓋 52、26、23 週。';
+      : '每期內至少出席一週的人，每人每期計一次。三期分別涵蓋 ' + data.weeks.join('、') + ' 週。';
     const chartMax = Math.max(1, ...data.roles.flatMap((_, r) => data.periods.map((_, p) => get(p, g, r))));
     byId('role-charts').innerHTML = data.roles.map((role, r) => {
       const counts = data.periods.map((_, p) => get(p, g, r));
       return '<article class="role"><h3>' + role + '</h3>' + counts.map((n, p) =>
         '<div class="bar-row"><span>' + ['2025 全年','26 上半年','26 下半年'][p] +
         '</span><i class="track"><i class="bar color' + p + '" style="width:' + (n / chartMax * 100) +
-        '%"></i></i><span class="value"><b>' + format(n, digits) + '</b> 人<small>' +
-        (totals[p] ? '占 ' + format(100 * n / totals[p]) + '%' : '占比 —') +
+        '%"></i></i><span class="value"><b>' + format(n, digits) + '</b>' + (n === null ? '' : ' 人') + '<small>' +
+        (n !== null && totals[p] ? '占 ' + format(100 * n / totals[p]) + '%' : '占比 —') +
         '</small></span></div>').join('') + '<div class="role-change">下半年比上半年 ' +
         change(counts[1], counts[2], digits, true) + '</div></article>';
     }).join('');

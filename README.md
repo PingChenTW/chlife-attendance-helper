@@ -26,7 +26,7 @@
 
 [第六大組 2025、2026 年 1–11 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/group6-2025-2026/)提供手機圖表、各小區遮名名單與手機版 Excel。
 
-[全召會 2025、2026 年 1–12 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)涵蓋全召會與八個大組的主日、小排、禱告、生命讀經，保留最高及最低週。逐月、逐週及手機版 Excel 都包含 12 月。分區名單沿用 1–11 月，年齡報表另標資料日。
+[全召會 2025、2026 年 1–12 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)涵蓋全召會與八個大組的主日、小排、禱告、生命讀經，保留最高及最低週。逐月、逐週及手機版 Excel 都包含 12 月。人員變化與遮名名單同樣涵蓋兩年各 52 週，年齡報表另標資料日。
 
 [全召會小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)可切換全召會與第一至第八大組，按參加者身分呈現 2025 全年及 2026 上下半年的小排出席。青少年與大學各有三期圖表和人數。各組有獨立分享網址與手機版 Excel。
 

@@ -88,7 +88,7 @@ try{
    return '<article class="card"><b>'+m+'</b><div><strong>'+nf(b,1)+'</strong> 人</div><small>2025　'+nf(a,1)+' 人'+coverage+'</small><span class="'+change(a,b)+'">'+sign(b-a,1)+' 人（'+percent(a,b)+'）</span></article>';
   }).join('');
   const pp=ind.people.filter(p=>!scope||p[0]===scope),nn=pp.length;const count=k=>pp.filter(p=>p[3]===k).length;
-  el('denom').textContent='兩年同期至少出席一次、可比對身分的具名者共 '+nf(nn)+' 人。各類占比皆以這些人為分母。';
+  el('denom').textContent='2025 至 12/28、2026 至 12/27，各 52 週。主日、小排、禱告至少出席一次且身分可比對的有 '+nf(nn)+' 人。各類占比皆以這些人為分母。';
   el('classes').innerHTML=ind.categories.map((v,k)=>'<button type="button" data-kind="'+k+'"><span>'+v+'</span><small><strong class="'+([0,2].includes(k)?'up':[1,3].includes(k)?'down':'')+'">'+nf(count(k))+'</strong>人　'+(count(k)*100/nn).toFixed(1)+'%</small></button>').join('');
   const [zero,weak,unclear]=ind.audit[scope];el('moved').textContent='無出席紀錄者中有 '+pp.filter(p=>p[8]==='遷出').length+' 人標為遷出。另有 '+count(-1)+' 人兩年皆有出席、變化未達分類門檻。身分待核 '+unclear+' 筆及訪客、泛稱等 '+weak+' 筆另計；'+nf(zero)+' 筆兩年皆無出席。';
   shown=24;trend();age();list();

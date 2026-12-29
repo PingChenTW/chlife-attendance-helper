@@ -37,3 +37,33 @@ test('the published four-meeting overview covers 52 weeks for all nine scopes', 
     for (const year of [0,1]) assert.equal(months[11][year],weeks.slice(-4).reduce((n,r)=>n+r[year],0)/4);
   }
 });
+
+test('the annual people analysis and the three participation reports include the closed December weeks', async () => {
+  const root = new URL('../public/church-2025-2026/', import.meta.url);
+  const read = async name => JSON.parse(await readFile(new URL(name, root), 'utf8'));
+  const people = await read('people.json');
+  assert.deepEqual(people.through, ['2025-12-28', '2026-12-27']);
+  for (const y of [0, 1]) {
+    assert(people.people.some(row => row[6][y] === 52 && row[7][y] === 12));
+  }
+  for (const slug of ['sunday', 'prayer', 'life-study']) {
+    const report = await read(slug + '/data.json');
+    assert.deepEqual(report.weeks, [52, 26, 26]);
+    assert.equal(report.dates.at(-1), people.through[1]);
+    assert.equal(report.weekly.length, 104);
+    for (const g of report.groups.keys()) {
+      const half = report.weekly.slice(78);
+      for (const r of report.roles.keys()) {
+        const visits = half.reduce((n, week) => n + week[g][r], 0);
+        assert.equal(report.summary[2][g].visits[r], visits);
+        const active = report.summary[2][g].active[r];
+        assert(active >= Math.max(...half.map(w => w[g][r])) && active <= visits);
+      }
+      if (slug === 'life-study') {
+        assert.equal(report.reported2025.filter(w => Number.isFinite(w[g])).length, 51);
+        assert(report.summary[0][g].active.every(n => n === null));
+        assert(report.weekly.slice(0, 52).every(w => w[g].every(n => n === null)));
+      }
+    }
+  }
+});
