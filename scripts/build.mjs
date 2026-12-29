@@ -7,6 +7,7 @@ if (base && (new URL(base).protocol !== 'https:' || new URL(base).pathname !== '
 await mkdir(new URL('dist/', root), { recursive: true });
 await cp(new URL('public/', root), new URL('dist/', root), { recursive: true });
 await versionPeriodReport(new URL('dist/sep-dec-2025-2026/', root));
+await versionPeriodReport(new URL('dist/church-2025-2026/', root));
 const manifest=JSON.parse(await readFile(new URL('public/manifest.webmanifest',root),'utf8'));
 for(let i=1;i<=8;i++)await writeFile(new URL('dist/manifest-group-'+i+'.webmanifest',root),JSON.stringify(groupManifest(manifest,String(i))));
 await writeFile(new URL('dist/config.js', root), `window.ATTENDANCE_CONFIG = ${JSON.stringify({ apiBase: base, practice: !base, defaultGroup: base ? '6' : null })};\n`);
