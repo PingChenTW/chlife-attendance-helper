@@ -37,11 +37,6 @@ async function openReport() {
     const digits = weekly ? 1 : 0;
     const unit = weekly ? '平均每週人數' : '各期出席人數';
     const get = (p, scope, role = -1) => {
-      if (p === 0 && data.reported2025) {
-        if (!weekly || role >= 0) return null;
-        const known = data.reported2025.map(row => row[scope]).filter(Number.isFinite);
-        return known.length ? total(known) / known.length : null;
-      }
       const row = data.summary[p][scope][key];
       return (role < 0 ? total(row) : row[role]) / (weekly ? data.weeks[p] : 1);
     };
@@ -49,7 +44,6 @@ async function openReport() {
     byId('summary-title').textContent = data.groups[g] + ' · ' + unit;
     const recordedWeeks = periods.map(rows => rows.filter(row => total(row[g]) > 0).length);
     const periodNote = p => {
-      if (p === 0 && data.reported2025) return weekly ? '週報 ' + data.reported2025.filter(row => Number.isFinite(row[g])).length + '／52 週' : '缺逐人名單';
       return '有點名 ' + recordedWeeks[p] + '／' + data.weeks[p] + ' 週';
     };
     byId('cards').innerHTML = totals.map((n, p) =>

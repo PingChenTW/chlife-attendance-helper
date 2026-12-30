@@ -1,4 +1,4 @@
-import {colors,sum,yearlyAverage,periods,sign,percent,personalLine,reason} from './model.js';
+import {colors,sum,avg,yearlyAverage,periods,sign,percent,personalLine,reason} from './model.js';
 const el=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const change=(a,b)=>b>a?'up':b<a?'down':'';
@@ -53,8 +53,10 @@ try{
   rows.forEach((_,i)=>{if(monthly||i===0||data.dates[1][i].slice(5,7)!==data.dates[1][i-1].slice(5,7))svg+='<text text-anchor="middle" x="'+x(i)+'" y="233" fill="#40565a" font-size="15">'+(monthly?i+1:+data.dates[1][i].slice(5,7))+'月</text>'});
   el('chart').innerHTML=svg+'</svg>';
   el('chartnote').textContent=monthly?'每月按該年實際主日歸月，以該月週數計算平均。':'每個色塊依 2026 年主日月份區分。第 22 週分別為 2025/6/1 與 2026/5/31。';
-  if(meeting===readingIndex)el('chartnote').textContent+=' 2025 年 1/26 缺週報，1 月平均採 3 週，全年採 51 週。8/31 原表全召會為 518 人，八組分項合計 521 人，依原表分別呈現。2026 年採全部 52 週，含 5/3 開始有點名前的零紀錄週。';
-  el('reading-download').hidden=meeting!==readingIndex;
+  if(meeting===readingIndex){
+   const weeks=data.weekly[1].map(row=>row[scope][meeting]);
+   el('chartnote').textContent=`2026 年${groups[scope]}平均每週：上半年 ${nf(avg(weeks.slice(0,26)),1)} 人，下半年 ${nf(avg(weeks.slice(26)),1)} 人，各計 26 週。`+el('chartnote').textContent+' 2025 年 1/26 缺週報，1 月平均採 3 週，全年採 51 週。8/31 原表全召會為 518 人，八組分項合計 521 人，依原表分別呈現。';
+  }
   el('series').innerHTML=table([monthly?'月份':'週次／日期¹','2025','2026','增減','增減率'],rows.map(([a,b],i)=>['<span style="background:'+colors[monthly?i:+data.dates[1][i].slice(5,7)-1]+'">'+(monthly?(i+1)+' 月':'W'+String(i+1).padStart(2,'0')+'<br>'+data.dates[0][i].slice(5)+' / '+data.dates[1][i].slice(5))+'</span>',nf(a,d),nf(b,d),'<span class="'+(a===null||b===null?'':change(a,b))+'">'+(a===null||b===null?'—':sign(b-a,d))+'</span>',a===null||b===null?'—':percent(a,b)]))+(!monthly?'<small>¹ 左為 2025 主日，右為 2026 主日。</small>':'');
   el('grouptable').innerHTML=table(['組別','2025','2026','差額','增減率'],[...groups.keys()].map(g=>{const [a,b]=[0,1].map(y=>yearlyAverage(data,g,meeting,y));return ['<button class="link" data-scope="'+g+'">'+groups[g]+'</button>',nf(a,1),nf(b,1),'<span class="'+change(a,b)+'">'+sign(b-a,1)+'</span>',percent(a,b)]}));
  }

@@ -25,7 +25,10 @@ test('the published four-meeting overview covers 52 weeks for all nine scopes', 
       assert.equal(scopes.length,9);
       for (const row of scopes) {
         assert.equal(row.length,4);
-        row.forEach((n,m)=> m===3 && year===0 && w===3 ? assert.equal(n,null) : assert(Number.isInteger(n)&&n>=0));
+        row.forEach((n,m)=> {
+          if(m===3&&year===0&&w===3) assert.equal(n,null);
+          else assert(Number.isInteger(n)&&n>=0);
+        });
       }
     }
   }
@@ -38,7 +41,34 @@ test('the published four-meeting overview covers 52 weeks for all nine scopes', 
   }
 });
 
-test('the annual people analysis and the three participation reports include the closed December weeks', async () => {
+test('the homepage keeps small groups in the three-period section and removes life-study links', async () => {
+  const html=await readFile(new URL('../public/church-2025-2026/index.html',import.meta.url),'utf8');
+  const nav=html.match(/<nav[^>]*>[\s\S]*?<\/nav>/);
+  const reports=html.match(/<section id="meeting-reports">[\s\S]*?<\/section>/);
+  assert(nav);
+  assert(reports);
+  assert.doesNotMatch(nav[0],/life-study|small-groups|生命讀經|小排三期比較/);
+  assert.doesNotMatch(html,/life-study\/|生命讀經三期|reading-download/);
+  assert.match(reports[0],/href="small-groups\/">小排三期比較/);
+});
+
+test('2026 life-study uses 52 weekly reports including the final December update', async () => {
+  const root=new URL('../public/church-2025-2026/',import.meta.url);
+  const overview=JSON.parse(await readFile(new URL('summary.json',root),'utf8'));
+  const weeks=overview.weekly[1];
+  assert.equal(weeks.length,52);
+  for(const week of weeks) assert.equal(week[0][3],week.slice(1).reduce((n,row)=>n+row[3],0));
+  const reported=weeks.map(week=>week[0][3]);
+  assert.deepEqual(reported.slice(17,21),[510,275,177,510]);
+  const h1=reported.slice(0,26),h2=reported.slice(26);
+  const average=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+  assert.equal(average(h1).toFixed(1),'444.8');
+  assert.equal(average(h2).toFixed(1),'459.0');
+  assert.equal(average(reported).toFixed(1),'451.9');
+  assert.deepEqual(weeks[51].slice(1).map(scope=>scope[3]),[74,35,54,43,75,78,41,40]);
+});
+
+test('the annual people analysis and participation reports include the closed December weeks', async () => {
   const root = new URL('../public/church-2025-2026/', import.meta.url);
   const read = async name => JSON.parse(await readFile(new URL(name, root), 'utf8'));
   const people = await read('people.json');
@@ -46,7 +76,7 @@ test('the annual people analysis and the three participation reports include the
   for (const y of [0, 1]) {
     assert(people.people.some(row => row[6][y] === 52 && row[7][y] === 12));
   }
-  for (const slug of ['sunday', 'prayer', 'life-study']) {
+  for (const slug of ['sunday', 'prayer']) {
     const report = await read(slug + '/data.json');
     assert.deepEqual(report.weeks, [52, 26, 26]);
     assert.equal(report.dates.at(-1), people.through[1]);
@@ -58,11 +88,6 @@ test('the annual people analysis and the three participation reports include the
         assert.equal(report.summary[2][g].visits[r], visits);
         const active = report.summary[2][g].active[r];
         assert(active >= Math.max(...half.map(w => w[g][r])) && active <= visits);
-      }
-      if (slug === 'life-study') {
-        assert.equal(report.reported2025.filter(w => Number.isFinite(w[g])).length, 51);
-        assert(report.summary[0][g].active.every(n => n === null));
-        assert(report.weekly.slice(0, 52).every(w => w[g].every(n => n === null)));
       }
     }
   }
