@@ -9,7 +9,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 
-MEETINGS = ("小排", "家聚會出訪", "家聚會受訪", "兒童排(兒童)")
+MEETINGS = ("小排", "兒童排(兒童)")
 GROUPS = tuple("第" + n + "大組" for n in "一二三四五六七八")
 ROLES = {
     "學齡前": "兒童", "國小": "兒童",
@@ -19,7 +19,7 @@ ROLES = {
 }
 PERIODS = ((2025, 1, 52), (2026, 1, 26), (2026, 27, 52))
 ROLE_LABELS = ("兒童", "青少年", "大學", "青職", "社區", "年長", "未註明")
-METRICS = ("小排", "出訪", "受訪", "合併", "只有家聚會", "三項人次", "兒童兩項聯集")
+METRICS = ("小排", "兒童兩項聯集")
 
 
 def rows(path):
@@ -50,7 +50,6 @@ def group_files(downloads, meeting, span):
             group = first[2]
             if group not in GROUPS:
                 raise ValueError(f"Unexpected group: {path.name}")
-            # Duplicate downloads of the same group must agree byte-for-byte.
             if group in found and path.read_bytes() != found[group].read_bytes():
                 raise ValueError(f"Multiple different exports for {meeting}: {group}")
             found[group] = path
@@ -76,9 +75,8 @@ def aggregate(events, roles):
         length = last - first + 1
         groups = [
             {"weekly": {k: [0] * length for k in METRICS},
-             "roles": {mode: {role: [0] * length for role in ROLE_LABELS}
-                       for mode in ("小排", "合併")},
-             "active": {mode: 0 for mode in ("小排", "合併")}}
+             "roles": {"小排": {role: [0] * length for role in ROLE_LABELS}},
+             "active": {"小排": 0}}
             for _ in range(10)
         ]
         for name, periods in events.items():
@@ -88,44 +86,30 @@ def aggregate(events, roles):
             locations = [(week, group) for per_meeting in meetings.values()
                          for week, places in per_meeting.items()
                          for group in places if group is not None]
-            if locations:
-                latest = max(w for w, _ in locations)
-                group = min(g for w, g in locations if w == latest)
-            else:
-                group = 9
+            group = min(g for w, g in locations if w == max(x[0] for x in locations)) if locations else 9
             role_values = roles[p].get((name, group), set())
             role = next(iter(role_values)) if len(role_values) == 1 else "未註明"
-            small, out, incoming, child = (set(meetings[m]) for m in MEETINGS)
-            combined = small | out | incoming
+            small, child = (set(meetings[m]) for m in MEETINGS)
             values = {
-                "小排": small, "出訪": out, "受訪": incoming,
-                "合併": combined, "只有家聚會": (out | incoming) - small,
+                "小排": small,
                 "兒童兩項聯集": (small | child) if role == "兒童" else set(),
             }
             for target in (groups[0], groups[group]):
                 for key, weeks in values.items():
                     for week in weeks:
                         target["weekly"][key][week - first] += 1
-                for weeks in (small, out, incoming):
-                    for week in weeks:
-                        target["weekly"]["三項人次"][week - first] += 1
-                for mode, weeks in (("小排", small), ("合併", combined)):
-                    target["active"][mode] += bool(weeks)
-                    for week in weeks:
-                        target["roles"][mode][role][week - first] += 1
+                target["active"]["小排"] += bool(small)
+                for week in small:
+                    target["roles"]["小排"][role][week - first] += 1
         for week in range(length):
             for key in METRICS:
                 assert groups[0]["weekly"][key][week] == sum(
                     groups[g]["weekly"][key][week] for g in range(1, 10)
                 )
             for group in groups:
-                w = group["weekly"]
-                assert w["合併"][week] == w["小排"][week] + w["只有家聚會"][week]
-                assert w["三項人次"][week] == w["小排"][week] + w["出訪"][week] + w["受訪"][week]
-                for mode in ("小排", "合併"):
-                    assert group["weekly"][mode][week] == sum(
-                        group["roles"][mode][r][week] for r in ROLE_LABELS
-                    )
+                assert group["weekly"]["小排"][week] == sum(
+                    group["roles"]["小排"][role][week] for role in ROLE_LABELS
+                )
         result.append({"year": PERIODS[p][0], "first": first, "last": last, "groups": groups})
     return {"periods": result}
 
@@ -180,9 +164,9 @@ def main():
     data = build(args.downloads)
     args.output.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     for period in data["periods"]:
-        weekly = period["groups"][0]["weekly"]
+        weekly = period["groups"][0]["weekly"]["小排"]
         print(period["year"], period["first"], period["last"],
-              round(sum(weekly["合併"]) / len(weekly["合併"]), 2))
+              round(sum(weekly) / len(weekly), 2))
 
 
 if __name__ == "__main__":
