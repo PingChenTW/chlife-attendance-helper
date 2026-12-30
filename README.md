@@ -28,9 +28,9 @@
 
 [全召會 2025、2026 年 1–12 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)涵蓋全召會與八個大組的主日、小排、禱告、生命讀經，保留最高及最低週。逐月、逐週及手機版 Excel 都包含 12 月。人員變化與遮名名單同樣涵蓋兩年各 52 週，年齡報表另標資料日。
 
-[全召會小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)可切換全召會與第一至第八大組，按參加者身分呈現 2025 全年及 2026 上下半年的小排出席。青少年與大學各有三期圖表和人數。各組有獨立分享網址與手機版 Excel。
+[全召會小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)可切換全召會與第一至第八大組，主畫面先看總出席，身分與兒童細項收合呈現。兒童只列一項去重數：分期名冊可確認的兒童參加一般小排或兒童排至少一項，同週只計一次。資料期間為 2025 全年及 2026 上下半年至 12/27（52、26、26 週）。各組有獨立分享網址；手機版 Excel 尚未按新口徑更新，暫停從網頁下載。
 
-[八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)可依身分或兒童聚會項目，在同一張表比較八組和全召會的每週平均人數與增減。
+[八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)預設比較一般小排總出席；展開細項可比較去重兒童數。各期同姓名視為同一人，依最後大組歸類。
 
 [小排計入出訪與受訪](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/with-visits.html#home-visits)可一鍵切換只算小排或合併三項。同人同週計一次，另列當週只有家聚會的人數與三項相加的人次。
 
