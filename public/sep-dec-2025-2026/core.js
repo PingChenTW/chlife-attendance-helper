@@ -30,7 +30,7 @@ function personCard(p,groups,roles,possible) {
   if (p.note) li.append(node('small',p.note));
   return li;
 }
-export function showCore(data,groups,roles,catalog,openGroups) {
+export function showCore(data,groups,roles,catalog,openGroups,filter) {
   const possible=data.weeks.length*3, threshold=coreThreshold(data.weeks.length);
   const categories=[...bands],people=[...data.people];
   if (data.review.length) {
@@ -40,10 +40,20 @@ export function showCore(data,groups,roles,catalog,openGroups) {
   const review=new Set(data.review);
   const tree=summarizeRoster(people,catalog,categories,p=>
     review.has(p)?'review':bands[coreCategory(...p.counts,threshold)]?.id);
-  document.getElementById('core-rule').textContent='中幹門檻 70%（主日、禱告、小排同期至少 '+threshold+' 次）';
-  document.getElementById('core-lists').replaceChildren(renderRosterTree(tree,categories,groups,openGroups,members=>{
+  document.getElementById('core-rule').textContent=filter.label+' · '+'中幹門檻 70%（主日、禱告、小排同期至少 '+threshold+' 次）';
+  const content=renderRosterTree(tree,categories,groups,openGroups,members=>{
     const list=node('ul',undefined,'core-people');
     list.append(...members.map(p=>personCard(p,groups,roles,possible)));
     return list;
-  }));
+  });
+  content.querySelector('.roster-church>summary strong').textContent=filter.label;
+  for (const detail of content.querySelectorAll('.roster-group')) {
+    if(filter.group && Number(detail.dataset.group)!==filter.group)detail.remove();
+    else if (filter.group) detail.open=true;
+    if(filter.district) {
+      for(const area of detail.querySelectorAll('.roster-district'))
+        if(area.firstChild.firstChild.textContent!==filter.district)area.remove();
+    }
+  }
+  document.getElementById('core-lists').replaceChildren(content);
 }

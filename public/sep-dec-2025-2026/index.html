@@ -19,7 +19,7 @@
       <fieldset id="item-picker"><legend>勾選比較項目（可複選）</legend>
         <div class="cards" id="cards"></div></fieldset>
       <p id="selection-status" role="status"></p>
-      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison" id="comparison-link">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人位增減</a></nav>
+      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison" id="comparison-link">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人數組成與增減</a></nav>
     </section>
     <section class="chapter" id="weekly-trend" aria-labelledby="trend-title">
       <h2 id="trend-title">各項 · 逐週折線圖</h2><div id="trend-panels"></div>
@@ -31,12 +31,19 @@
       <h2 id="age-title">各項 · 年齡分布</h2><div id="age-panels"></div>
     </section>
     <section class="chapter" id="people-change" aria-labelledby="change-title">
-      <h2 id="change-title">各項 · 人位增減</h2>
-      <fieldset id="people-view"><legend class="roster-sr">人位增減名單分類</legend>
+      <h2 id="change-title">各項 · 人數組成與增減</h2>
+      <fieldset id="people-view"><legend class="roster-sr">人數組成與增減名單分類</legend>
         <label><input type="radio" name="people-view" value="area" checked>依大組、小區</label>
         <label><input type="radio" name="people-view" value="role">依身分別</label>
       </fieldset>
-      <div id="change-panels"></div>
+      <div class="people-filters" id="people-area">
+        <label>大組<select id="people-group"></select></label>
+        <label>小區<select id="people-district"></select></label>
+      </div>
+      <div class="people-filters" id="people-identity" hidden>
+        <label>身分別<select id="people-role"></select></label>
+      </div>
+      <div id="change-panels" aria-live="polite"></div>
       <details class="panel core-panel" id="core" open hidden>
         <summary class="roster-category"><h3 id="core-title" class="roster-label">中幹資格名單</h3><span class="roster-action" aria-hidden="true"></span></summary>
         <p class="hint" id="core-rule"></p><div id="core-lists"></div>
@@ -64,7 +71,7 @@
       <li>中幹達標門檻為 17 週 × 3 項 × 70%，至少 36 次。兩年均使用最後歸屬的大組及小區，身分按各年最後有出席週的名冊。</li>
       <li>出席次數採 9–12 月配對週。每項依原始姓名合併，同週同項最多一次。家聚會的出訪、受訪分別計次，兩者的人數取聯集。受浸名單按年度分列。主日含兒童，個人次數包含全部配對週。</li>
       <li>年齡分布沿用總覽的週次與單位。主日各年齡層共用當年全召會保留的週次，家聚會將出訪與受訪相加，受浸採年度人數，中幹採同期達標人數。週平均顯示到小數一位，依各層剩餘小數由大到小配足尾差，使分項加總等於總覽。占比使用未取整數值。</li>
-      <li>人位增減採兩期各 17 週的名冊。新人或恢復為去年 0 或 1 次且今年多至少 3 次。其餘多至少 3 次列出席增加，少至少 5 次列出席減少，再從其餘兩年各至少 11 次者列堅定持續。同名依完整姓名與已核實的異名合併，兩年均歸最後大組及小區。先合併原始姓名再遮名，原名不同的人可能顯示同一遮名。中幹名單涵蓋任一期達標者，兩期次數都納入增減。</li>
+      <li>兩年各 17 週，去年無出席、今年有出席者為新增或恢復，去年有出席、今年無出席者列今年無出席。兩期皆有紀錄時，增減至少 3 次分別列增加與減少，差距至多 2 次列持續。持續出席者中兩年各至少 11 次者列堅定持續。按原始姓名與已確認異名歸戶，同週同項去重，兩年均歸最後大組及小區。身分按最近一個有出席年度的最後出席週認定。名單遮名後可能同名。</li>
       <li>全年受浸採原站本地受浸名冊，以當週受浸核對週次，同一人在同年只計一次。2025 年生命讀經採《2025新竹市召會統計週報表》各週「生命讀經」欄，2026 年採原站週報。</li>
       <li>資料取自<a href="https://www.chlife-stat.org/reports" rel="noreferrer">召會生活人數統計系統的正式週報</a>。原站補登可能影響往後查詢結果。</li></ul>
     </details></footer>

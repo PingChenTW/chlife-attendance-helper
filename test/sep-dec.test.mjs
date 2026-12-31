@@ -49,10 +49,10 @@ test('district, group and church counts use the same classified roster', () => {
     {name:'例○乙',group:2,district:'乙區',counts:[0,2]}
   ];
   const catalog=districtCatalog(['全召會','一','二','三'],[people,[{group:2,district:'丙區'}]]);
-  const bands=['new','more','steady','less'].map(id=>({id}));
+  const bands=['new','more','same','less','gone'].map(id=>({id}));
   const tree=summarizeRoster(people,catalog,bands,p=>changeBandFor(...p.counts));
-  assert.deepEqual(tree.counts,{new:1,more:1,steady:0,less:0});
-  assert.deepEqual(tree.groups[1].counts,tree.counts);
+  assert.deepEqual(tree.counts,{new:1,more:2,same:0,less:0,gone:0});
+  assert.deepEqual(tree.groups[1].counts,{new:0,more:2,same:0,less:0,gone:0});
   assert.deepEqual(tree.groups[1].districts.get('小區未註明').members.get('more'),[people[1]]);
   assert.equal(tree.groups[2].districts.get('丙區').members.size,0);
   assert.equal(tree.groups[3].counts.new,0);
@@ -68,15 +68,15 @@ test('all seven roles partition the same classified people across districts, inc
     {group:2,district:null,age:null,counts:[5,0]},
     {group:2,district:null,age:0,counts:[0,2]}
   ];
-  const bands=['new','more','steady','less'].map(id=>({id}));
+  const bands=['new','more','same','less','gone'].map(id=>({id}));
   const catalog=districtCatalog(['全召會','一','二'],[people]);
   const tree=summarizeRoster(people,catalog,bands,p=>changeBandFor(...p.counts),roles);
   assert.deepEqual(tree.roles.map(r=>r.name),roles);
-  assert.deepEqual(tree.roles[1].members.get('new'),people.slice(0,2));
+  assert.deepEqual(tree.roles[1].members.get('new'),[people[0]]);
   assert.equal(tree.roles[4].counts.more,1);
-  assert.equal(tree.roles[6].counts.steady,1);
-  assert.equal(tree.roles[6].counts.less,1);
-  assert.equal(tree.roles[0].members.size,0);
+  assert.equal(tree.roles[6].counts.same,1);
+  assert.equal(tree.roles[6].counts.gone,1);
+  assert.equal(tree.roles[0].counts.new,1);
   for (const {id} of bands)
     assert.equal(tree.roles.reduce((sum,r)=>sum+r.counts[id],0),tree.counts[id]);
 });
@@ -98,10 +98,9 @@ test('multiple report items survive link sharing, including an explicitly empty 
 
 test('assign each merged attendance record to at most one cohort', () => {
   const cases=[
-    [0,0,null], [1,1,null], [0,2,null], [1,3,null], [0,3,'new'], [1,4,'new'],
-    [2,4,null], [2,5,'more'], [10,10,null], [10,11,null], [11,11,'steady'],
-    [11,13,'steady'], [11,14,'more'], [15,11,'steady'], [16,11,'less'],
-    [10,6,null], [10,5,'less'], [1,0,null], [4,0,null], [5,0,'less'], [5,1,null]
+    [0,0,null], [0,1,'new'], [0,17,'new'], [1,4,'more'], [2,5,'more'],
+    [1,1,'same'], [2,4,'same'], [11,13,'same'], [11,14,'more'],
+    [17,15,'same'], [17,14,'less'], [4,1,'less'], [1,0,'gone'], [17,0,'gone']
   ];
   for (const [before,after,expected] of cases) {
     assert.equal(changeBandFor(before,after),expected,`${before} → ${after}`);

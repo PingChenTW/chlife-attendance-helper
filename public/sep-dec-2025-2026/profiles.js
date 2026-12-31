@@ -1,14 +1,6 @@
 import { metrics } from './model.js';
-import { renderRosterTree, summarizeRoster } from './roster-tree.js';
 
 export const profileItems = [...metrics, ['core','中幹']];
-const minimumIncrease = 3;
-const changeBands = [
-  {id:'new',label:'新人或恢復',color:'up'},
-  {id:'more',label:'2026 出席增加',shortLabel:'出席增加',color:'up'},
-  {id:'steady',label:'堅定持續',color:'flat'},
-  {id:'less',label:'2026 出席減少',shortLabel:'出席減少',color:'down'}
-];
 const format = (n,places=0) => n===null?'—':n.toLocaleString('zh-TW',{minimumFractionDigits:places,maximumFractionDigits:places});
 const share = (n,denominator) => denominator ? (100*n/denominator).toFixed(1)+'%' : '—';
 function element(tag,text,cls) {
@@ -57,12 +49,6 @@ function ageChart(distribution,roles,metric) {
   }
   return chart;
 }
-export function changeBandFor(before,after) {
-  if (after-before>=minimumIncrease) return before<=1 ? 'new' : 'more';
-  if (before-after>=5) return 'less';
-  if (before>=11 && after>=11) return 'steady';
-  return null;
-}
 function personRow(person, roles, metric, groupName) {
   const [before,after]=person.counts;
   const delta=after-before;
@@ -106,36 +92,202 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
   document.getElementById('age-panels').replaceChildren(...ages);
 }
 
-export function createChangePanel(metric,name,people,catalog,groups,roles,openGroups,aggregateYear) {
-  const panel=profilePanel(metric,name,'2025／2026');
-  if (aggregateYear) {
-    panel.append(element('p',aggregateYear+' 年週報只有各大組人數，缺少逐人點名，無法判定個人出席增減。','hint'));
-    return panel;
+const attendanceBands = [
+  ['new','新增或恢復','up'], ['more','出席增加','up'], ['same','持續出席','flat'],
+  ['less','出席減少','down'], ['gone','今年無出席','down']
+];
+export function changeBandFor(a,b) {
+  if (!a && !b) return null;
+  if (!a) return 'new';
+  if (!b) return 'gone';
+  if (b-a>=3) return 'more';
+  if (a-b>=3) return 'less';
+  return 'same';
+}
+function detailRow(title,level,opened=false) {
+  const block=element('details',undefined,level);
+  const head=element('summary',undefined,'flow-line');
+  head.append(element('strong',title,'roster-label'));
+  block.open=opened;
+  block.append(head);
+  return block;
+}
+function lazyOpen(details,render) {
+  function open() {
+    if (!details.open) return;
+    details.removeEventListener('toggle',open);
+    render();
   }
-  if (metric==='baptism') {
-    const bands=[{id:'2025',label:'2025 受浸',color:'flat'},{id:'2026',label:'2026 受浸',color:'up'}];
-    const tree=summarizeRoster(people,catalog,bands,p=>p.counts[1]?'2026':'2025',roles);
-    panel.append(element('p','此處列具名者。總覽另含姓名欄僅有訪客、福友等註記的受浸紀錄。','hint'));
-    panel.append(renderRosterTree(tree,bands,groups,openGroups,members=>{
-      const list=element('ul',undefined,'change-roster');
-      for (const p of members) {
-        const row=element('li');
-        row.append(element('strong',p.name),element('small',[groups[p.group],p.district || '小區未註明',roles[p.age]].join(' · ')));
-        list.append(row);
-      }
-      return list;
-    }));
-    return panel;
+  details.addEventListener('toggle',open);
+}
+function allocate(rows,year,divisor,target=null) {
+  const raw=rows.map(r=>r.visits[year]), result=raw.map(n=>Math.floor(10*n/divisor));
+  const count=(target===null?Math.round(raw.reduce((s,n)=>s+n,0)*10/divisor):Math.round(target*10))-result.reduce((s,n)=>s+n,0);
+  const order=raw.map((n,i)=>({i,rem:10*n%divisor})).sort((a,b)=>b.rem-a.rem || a.i-b.i);
+  for (const {i} of order.slice(0,count)) result[i]++;
+  return result.map(n=>n/10);
+}
+export function createChangePanel(metric,name,people,groups,roles,openGroups,group,overview,resultsForGroup,filter) {
+  const scope=filter.label;
+  const partial=Boolean(filter.district || filter.role);
+  const panel=profilePanel(metric,name,scope);
+  const isCore=metric==='core', baptism=metric==='baptism', reading=metric==='lifeStudy';
+  const weekly=!isCore && !baptism;
+  const divisor=metric==='sunday'?13:17;
+  const unit=weekly?(metric==='home'?'週平均人次':'週平均人數'):isCore?'達標人數':'全年受浸人數';
+  const digits=weekly?1:0;
+  const display=n=>n==null?'—':format(n,digits);
+  const available=reading?[false,true]:[true,true];
+  const bands=isCore ? [['new','新達標','up'],['same','兩期皆達標','flat'],['gone','今年未達標','down']]
+    : baptism ? [['old','2025 受浸','flat'],['new','2026 受浸','up']]
+    : reading ? [['current','2026 有出席','flat']] : attendanceBands;
+  const records=people.map(p=>{
+    if (p.extra) return {...p,band:'extra'};
+    const [a,b]=p.counts;
+    const band=isCore?(a<36?'new':b<36?'gone':'same'):baptism?(b?'new':'old'):reading?'current':changeBandFor(a,b);
+    const visits=isCore?[Number(a>=36),Number(b>=36)]:p.visits??p.counts;
+    return {...p,band,visits};
+  });
+  const note=isCore?'主日、禱告、小排共 51 次，達 36 次列入當年中幹。':
+    baptism?'2025 全年及 2026 至 12/27，各年每人計一次。':
+    reading?'2025 僅有大組週報，個人名單與身分只列 2026 年。':
+    '兩年各 17 週。兩年皆出席，增減 3 次以上列增加或減少，相差 0–2 次列持續。';
+  panel.append(element('p',note+(metric==='sunday'?' 主日依 17 週含兒童紀錄分類，週平均依總覽採計的 13 週主日欄計算。':'')+
+    (metric==='home'?' 出訪、受訪分別計次，同一人只列一筆。':''),'hint'));
+  if (!reading&&!isCore&&!baptism) {
+    const rules=element('details',undefined,'flow-rule');
+    rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。持續出席中，兩年各至少 11 次者列堅定持續。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
+    panel.append(rules);
   }
-  const tree=summarizeRoster(people,catalog,changeBands,p=>changeBandFor(...p.counts),roles);
-  panel.append(renderRosterTree(tree,changeBands,groups,openGroups,(members,band,level)=>{
-    const score=p=>band==='steady'?p.counts[1]:Math.abs(p.counts[1]-p.counts[0]);
-    members.sort((a,b)=>score(b)-score(a) || b.counts[1]-a.counts[1] || a.name.localeCompare(b.name,'zh-Hant'));
+  const unitLabel=element('div',undefined,'flow-line flow-head');
+  for(const t of [unit,'2025','2026','增減']) unitLabel.append(element('span',t));
+  panel.append(unitLabel);
+  function values(line,a,b) {
+    const diff=a===null||b===null?null:Math.round((b-a)*10)/10;
+    line.append(element('span',display(a)),element('span',display(b)),
+      element('b',diff===null?'—':(diff>0?'+':'')+display(diff),diff>0?'up':diff<0?'down':'flat'));
+  }
+  function listOf(rows) {
     const list=element('ul',undefined,'change-roster');
-    list.append(...members.map(p=>personRow(p,roles,metric,level==='role' ? groups[p.group] : null)));
+    for(const p of rows){
+      const item=personRow(p,roles,metric,groups[p.group]);
+      if(metric==='sunday'&&weekly)item.append(element('small','總覽採計 '+p.visits.join(' → ')+' 次'));
+      if(reading||baptism) {
+        item.replaceChildren(item.firstChild,item.children[1]);
+        item.append(element('span',reading?'2026 出席 '+p.counts[1]+' 次':(p.counts[1]?'2026':'2025')+' 年受浸'));
+      }
+      list.append(item);
+    }
     return list;
-  }));
-  if (metric==='core') {
+  }
+  function renderBands(box,members,root=false,number=null,targets=[null,null]) {
+    const rows=bands.map(([id,label,color])=>{
+      const people=members.filter(p=>p.band===id);
+      return {id,label,color,people,visits:[0,1].map(i=>people.reduce((n,p)=>n+p.visits[i],0))};
+    });
+    const extra=members.filter(p=>p.extra);
+    if ((weekly||baptism)&&extra.length)rows.push({id:'extra',label:'週報另計',color:'flat',people:extra,
+      visits:[0,1].map(i=>extra.reduce((s,p)=>s+p.visits[i],0))});
+    const table=element('div',undefined,'flow-table');
+    const totals=[0,0];
+    const columns=[0,1].map(i=>weekly?allocate(rows,i,divisor,targets[i]):rows.map(row=>row.visits[i]));
+    for (const [j,row] of rows.entries()){
+      const {id,label,color,people}=row;
+      const item=detailRow(label,'flow-band');
+      item.dataset.band=id;
+      const line=item.firstChild;
+      line.firstChild.classList.add(color);
+      const [a,b]=columns.map((col,i)=>available[i]?col[j]:null);
+      totals[0]+=a;totals[1]+=b;
+      values(line,a,b);
+      if (!people.length) {
+        const empty=element('div',undefined,'flow-line empty');
+        empty.append(...line.children);
+        table.append(empty);
+        continue;
+      }
+      lazyOpen(item,()=>{
+        if(id==='extra'){
+          for(const [key,title] of [['label','訪客、福友等未具名紀錄'],['repeat','同人同週同項重複登錄']]){
+            const hits=people.filter(p=>p.extra===key);
+            if (hits.length) item.append(element('p',title+'　'+[0,1].map(i=>available[i]?hits.reduce((s,p)=>s+p.visits[i],0)+' 次':'—').join(' → '),'hint'));
+          }
+          return;
+        }
+        item.append(element('p',label+'（'+format(people.length)+' 人）','flow-count'));
+        const sorted=people.slice().sort((x,y)=>Math.abs(y.counts[1]-y.counts[0])-Math.abs(x.counts[1]-x.counts[0])||y.counts[1]-x.counts[1]);
+        if (id==='same'&&!isCore) {
+          for (const [firm,title] of [[true,'堅定持續'],[false,'一般持續']]) {
+            const subset=sorted.filter(p=>(Math.min(...p.counts)>=11)===firm);
+            if(!subset.length)continue;
+            const section=element('details',undefined,'flow-sub');
+            section.append(element('summary',title+'（'+subset.length+' 人）'+(firm?' · 兩年各至少 11 次':'')));
+            lazyOpen(section,()=>section.append(listOf(subset)));
+            item.append(section);
+          }
+        } else item.append(listOf(sorted));
+      });
+      table.append(item);
+    }
+    const foot=element('div',undefined,'flow-line flow-total');
+    foot.append(element('strong',root?'合計':'小計'));
+    const overall=totals.map((n,i)=>available[i]?Math.round(n*10)/10:weekly&&!partial&&(root||number)?Math.round((root?overview:targets)[i]*10)/10:null);
+    if(root&&!partial&&(weekly||isCore||baptism)) {
+      for(const i of [0,1])if(available[i]&&overall[i]!==Math.round(overview[i]*10)/10)throw Error('合計差異 '+metric+' '+group);
+    }
+    if(!partial&&(root||number)&&reading&&weekly){
+      const summary=element('div',undefined,'flow-line empty');
+      summary.append(element('span','2025 週報彙總'),element('span',display(overall[0])),element('span','—'),element('span','—'));
+      table.prepend(summary);
+    }
+    values(foot,...overall);
+    table.append(foot);
+    box.append(table);
+  }
+  function addBranches(box,parent,level,labels,locate,target) {
+    const buckets=labels.map(label=>{
+      const rows=parent.filter(p=>locate(p)===label);
+      const visits=[0,1].map(i=>rows.reduce((sum,p)=>sum+p.visits[i],0));
+      return {label,rows,visits};
+    });
+    if (reading && weekly && level==='group') {
+      for(const b of buckets)b.visits[0]=Math.round(resultsForGroup(groups.indexOf(b.label),metric)[0]*divisor);
+    }
+    const values=[0,1].map(i=>weekly?allocate(buckets,i,divisor,target[i]):buckets.map(b=>b.visits[i]));
+    buckets.forEach(({label,rows},i)=>{
+      const number=level==='group'?groups.indexOf(label):null;
+      const pair=values.map((col,y)=>available[y]?col[i]:weekly&&number?col[i]:null);
+      box.append(branch(label,rows,level,number,pair));
+    });
+  }
+  const areaOf=p=>p.district||'小區未註明';
+  function districtsFor(box,rows,pair) {
+    const areas=[...new Set(rows.map(areaOf))].sort((a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true}));
+    addBranches(box,rows,'district',areas,areaOf,pair);
+  }
+  function branch(label,rows,level,number,pair){
+    const detail=detailRow(label,'roster-'+level+' flow-scope',level==='group'&&openGroups.has(number));
+    if(level==='group')detail.dataset.group=number;
+    values(detail.firstChild,...pair.map(n=>n===null?null:Math.round(n*10)/10));
+    lazyOpen(detail,()=>{
+      renderBands(detail,rows,false,number,pair);
+      if(level==='group')districtsFor(detail,rows,pair);
+    });
+    return detail;
+  }
+  renderBands(panel,records,true);
+  const hint=weekly?'週報另計包含未具名與重複登錄的人次。各分類分攤四捨五入尾差。':baptism?'週報另計為未具名受浸紀錄，身分列於未註明。':isCore?'點選分類查看具名者及兩年三項出席合計。':'各年度按具名者去重。點選分類可查看兩年次數。';
+  panel.append(element('p',hint,'hint'));
+  if (filter.area && !group) {
+    const tree=element('div',undefined,'flow-tree');
+    const heading=unitLabel.cloneNode(true);
+    heading.firstChild.textContent='範圍';
+    tree.append(heading);
+    const target=weekly?overview.map(n=>Math.round(n*10)/10):[null,null];
+    addBranches(tree,records,'group',groups.slice(1),p=>groups[p.group],target);
+    panel.append(tree);
+  }
+  if (isCore) {
     const link=element('a','查看中幹資格名單');
     link.href='#core';
     panel.append(link);

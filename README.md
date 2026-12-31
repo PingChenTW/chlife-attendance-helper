@@ -4,9 +4,9 @@
 
 9–12 月比較頁的「統計範圍」決定比較表的層級。選全召會可比較八個大組，選個別大組可在同一位置查看該組合計及各小區的兩年數字、差額與增減比例。[第六大組主日小區比較](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?group=6&items=sunday#group-comparison)
 
-在「各項 · 人位增減」切換到「依身分別」，可按兒童、青少年、大專、青職、中壯、年長及未註明查看全召會各類人數。點身分再點增減分類，可展開圈名、大組、小區及兩年的次數。[查看身分別名單](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?peopleView=role#people-change)
+在「各項 · 人數組成與增減」選「依大組、小區」可分別選取大組及小區。選「依身分別」可從下拉選單查看指定身分。點選分類展開遮名、大組、小區及兩年出席次數。[查看身分別名單](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?peopleView=role#people-change)
 
-[9–12 月統計主畫面](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)依序顯示九項總覽、逐週折線圖、八組比較、年齡分布及人位增減。在總覽勾選項目即可同步切換後面四區，中幹遮名名單在人位增減下方。
+[9–12 月統計主畫面](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)依序顯示九項總覽、逐週折線圖、八組比較、年齡分布及人數組成與增減。在總覽勾選項目即可同步切換後面四區，中幹遮名名單在人數組成與增減下方。
 
 [主日年齡分布](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/?group=0&items=sunday#age-distribution)的「兒童」欄另列兩年未受浸兒童的週平均，未計入主日總人數及占比。切換大組可查看該組的數字。
 
@@ -14,7 +14,7 @@
 
 9–12 月的 2025 年生命讀經人數來自當年 Excel 週報，可查看全召會及八個大組的週平均、逐週和逐月比較。該週報僅有彙總人數。
 
-[9–12 月參加者比較](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#profiles)可複選九項。年齡分布沿用總覽的平均或合計，主日各年齡層共用當年全召會保留的 13 週。人位增減先列全召會四類人數，可依序展開大組、小區及圈名。人位名單與分類人數排除姓名欄帶有訪客、福友、聖徒或類似註記的紀錄。同名換區者按完整姓名合併，姓名後的「（中學）」視為身分註記，同週同項只計一次，每人每項只列一類。先判斷新人或恢復，再判斷增加或減少，最後判斷堅定持續。各小區顯示分類人數，點分類列右側的「展開」或「收合」，可顯示或收起該類的圈名與兩期次數。中幹以 17 週三項合計至少 36 次為門檻。
+[9–12 月參加者比較](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#profiles)可複選九項。年齡分布沿用總覽的平均或合計，主日各年齡層共用當年全召會保留的 13 週。聚會出席分為新增或恢復、出席增加、持續出席、出席減少、今年無出席。兩年都有出席時以相差 3 次為增減門檻。週平均依總覽採計日期計算，未具名及重複登錄的人次列於週報另計。中幹以 17 週三項合計至少 36 次為門檻。
 
 [中幹總覽](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/#core)以兩年同期三項出席合計比較新增、穩定、消失，可展開遮名名單與次數。在頁首選擇全召會或個別大組，再到「各項 · 年齡分布」查看分齡結果。 點「中幹資格名單」可收起整份名單，點小區內的資格分類可單獨查看圈名與次數。
 

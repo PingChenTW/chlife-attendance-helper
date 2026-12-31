@@ -176,3 +176,59 @@ a { color: #176659 }
   td .delta span { font-size: .76rem } table { font-size: .9rem }
 }
 @media (max-width: 355px) { .cards .card-unit { min-height: 2.5em } .months { grid-template-columns: 1fr } }
+
+#people-change{scroll-margin-top:12px}
+#people-view{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0;padding:0;border:0}
+.flow-line{display:grid;grid-template-columns:minmax(0,1.52fr) repeat(3,minmax(0,1fr));align-items:center;text-align:right;gap:.2rem;padding:.75rem .65rem;line-height:1.35;border-bottom:1px solid var(--line);font-size:1.08rem;min-height:46px}
+.flow-line>:first-child{text-align:left}
+.flow-line>span,.flow-line>b{white-space:nowrap}
+summary.flow-line, .flow-sub>summary{list-style:none;cursor:pointer}
+summary.flow-line::-webkit-details-marker,.flow-sub>summary::-webkit-details-marker{display:none}
+.flow-head{color:var(--muted);font-weight:650;background:#f4f5ed;font-size:.95rem}
+.flow-table,.flow-tree{border:1px solid var(--line);border-radius:.55rem;overflow:hidden;background:#fffefa}
+.profile>.flow-head{margin-top:.95rem;border:1px solid var(--line);border-bottom:0;border-radius:.55rem .55rem 0 0}
+.profile>.flow-table{border-radius:0 0 .55rem .55rem}
+.flow-total{background:#dfeee4;font-weight:700;border:0}
+.flow-line.empty{color:var(--muted);font-size:.95rem}
+.flow-band[data-band="extra"]>summary{font-size:.95rem;color:var(--muted);background:#f9f8f3}
+.flow-table details,.flow-tree details{margin:0;border:0;padding:0}
+.flow-table summary,.flow-tree summary{min-height:46px}
+.flow-scope[open]>summary{background:#e3efe7}
+.flow-scope>.flow-table{margin:.25rem .4rem .65rem;border-left:3px solid #9ebaae}
+.flow-scope>.roster-district>summary{padding-left:1.15rem}
+.flow-band>.hint,.flow-count{padding:.5rem .65rem;margin:0}
+.flow-count{font-size:.95rem;font-weight:700;color:var(--muted)}
+.flow-band[open]>summary{background:#f1f5ef}
+.flow-band>.change-roster,.flow-sub>.change-roster{padding:0 .5rem .45rem}
+.flow-sub>summary{display:flex;align-items:center;padding:.5rem .75rem;color:#24554b;background:#f4f6f0;border-bottom:1px solid var(--line)}
+.flow-sub>summary::before{content:'＋';margin-right:.45rem}
+.flow-sub[open]>summary::before{content:'−'}
+.flow-line .roster-label:before{content:'';width:.42rem;height:.42rem;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details[open]>.flow-line .roster-label:before{transform:rotate(45deg)}
+summary.flow-line:hover{background:#edf4ec}
+.flow-tree{margin:1rem 0}
+#change-panels article[hidden]{display:none}
+@media(max-width:540px){
+ #people-change .profile{padding:.8rem .5rem}
+ #people-view label{font-size:.95rem;padding:.4rem .55rem}
+ .flow-line{font-size:clamp(.82rem,3.7vw,1rem);padding:.75rem .32rem;gap:.1rem;grid-template-columns:1.52fr repeat(3,minmax(0,1fr))}
+ .flow-line.empty,.flow-band[data-band="extra"]>summary,.flow-head{font-size:.83rem}
+ .flow-line .roster-label{gap:.28rem}
+ .flow-scope>.flow-table{margin-inline:.08rem}
+ .flow-line span:first-child{white-space:normal}
+ .flow-count{font-size:.88rem}
+}
+#change-panels[data-view="role"] .flow-tree>.roster-district{display:none}
+.flow-rule {margin:.5rem 0;padding:0;border:0;color:var(--muted)}
+.flow-rule summary {cursor:pointer;min-height:40px;padding:.35rem 0}
+.flow-table>.flow-band>summary,.flow-scope>summary {font-weight:550}
+.flow-table .change-roster li {overflow-wrap:anywhere}
+.flow-head span:last-child{white-space:nowrap}
+#people-change .flow-tree>.flow-scope>.flow-table .flow-line {padding-block:.65rem}
+.people-filters:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;max-width:34rem;margin:.9rem 0}
+.people-filters label{font-size:1rem;color:var(--ink);min-width:0;gap:.32rem}
+.people-filters select{width:100%;min-width:0;padding:.5rem .3rem;font-size:1.04rem;min-height:46px}
+.people-filters select:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+#people-identity label{grid-column:1/-1}
+#people-change .profile-scope{overflow-wrap:anywhere}
+@media(max-width:410px){.people-filters:not([hidden]){gap:.48rem}.people-filters select{font-size:1rem}}

@@ -216,32 +216,124 @@ function render() {
   byId('profiles').querySelector('nav').hidden=!chosen.length;
   updateLink();
 }
+const roleSelect=byId('people-role');
+const areaGroup=byId('people-group');
+const areaDistrict=byId('people-district');
+const areaOf=person=>person.district || '小區未註明';
+let lastScope;
+function fillDistricts(preferred='') {
+  const group=Number(areaGroup.value);
+  const entries=[new Option('全部小區','')];
+  for (let g=1;g<source.groups.length;g++) {
+    if (group && group!==g) continue;
+    const options=peopleDistricts[g].map(label=>new Option(label,label));
+    if (group) entries.push(...options);
+    else {
+      const section=document.createElement('optgroup');
+      section.label=source.groups[g];
+      section.append(...options);
+      entries.push(section);
+    }
+  }
+  areaDistrict.replaceChildren(...entries);
+  if (preferred && group && peopleDistricts[group].includes(preferred)) areaDistrict.value=preferred;
+}
+function syncAreaPicker() {
+  const current=groupInput.value;
+  if (current===lastScope) return;
+  lastScope=current;
+  areaGroup.value=current;
+  fillDistricts();
+}
+function initAreaPicker() {
+  areaGroup.replaceChildren(...source.groups.map((label,g)=>new Option(g?label:'全部大組',String(g))));
+  syncAreaPicker();
+  const params=new URLSearchParams(location.search);
+  roleSelect.replaceChildren(new Option('全部身分',''),...ages.roles.map((role,i)=>new Option(role,String(i))));
+  if (ages.roles.includes(params.get('rosterRole'))) roleSelect.value=String(ages.roles.indexOf(params.get('rosterRole')));
+  roleSelect.addEventListener('change',()=>{
+    renderPeople();
+    updateLink();
+  });
+  const filter=params.get('rosterGroup');
+  if (/^[0-8]$/.test(filter))areaGroup.value=filter;
+  fillDistricts(params.get('rosterDistrict'));
+  areaGroup.addEventListener('change',()=>{
+    fillDistricts();
+    renderPeople();
+    updateLink();
+  });
+  areaDistrict.addEventListener('change',()=>{
+    const option=areaDistrict.selectedOptions[0];
+    if (option.parentElement.tagName==='OPTGROUP') {
+      areaGroup.value=String(source.groups.indexOf(option.parentElement.label));
+      fillDistricts(option.value);
+    }
+    renderPeople();
+    updateLink();
+  });
+}
+function filterPeopleByArea() {
+  syncAreaPicker();
+  const area=byId('change-panels').dataset.view!=='role';
+  byId('people-area').hidden=!area;
+  byId('people-identity').hidden=area;
+  const role=area?'':roleSelect.value;
+  const group=Number(area?areaGroup.value:groupInput.value);
+  const district=area?areaDistrict.value:'';
+  const matches=p=>(!group||p.group===group)&&(!district||areaOf(p)===district);
+  const filterPerson=p=>matches(p)&&(role===''||p.age===Number(role));
+  const label=[source.groups[group],district,role===''?'':ages.roles[Number(role)]].filter(Boolean).join(' · ');
+  return {group,district,role,filterPerson,label,area};
+}
+function savePeopleFilters(url) {
+  const filters={rosterGroup:areaGroup.value!==groupInput.value?areaGroup.value:'',
+    rosterDistrict:areaDistrict.value,rosterRole:ages.roles[roleSelect.value]||''};
+  for(const [name,val] of Object.entries(filters)) {
+    if(val) url.searchParams.set(name,val);
+    else url.searchParams.delete(name);
+  }
+}
+
 function renderPeople() {
   const container=byId('change-panels');
-  byId('people-view').hidden=!chosen.some(key=>!source.aggregateOnly?.[key]);
+  const filter=filterPeopleByArea();
+  const group=filter.group;
+  const state=JSON.stringify([group,filter.district,filter.role,filter.area]);
+  if(container.dataset.state!==state) {
+    changePanels.clear();
+    container.replaceChildren();
+    container.dataset.state=state;
+  }
+
   let index=0;
   for (const [key,name] of profileItems) {
     let panel=changePanels.get(key);
     const selected=chosen.includes(key);
     if (!panel && selected) {
-      panel=createChangePanel(key,name,rosters[key],peopleDistricts,source.groups,ages.roles,openPeopleGroups,source.aggregateOnly?.[key]?.year);
+      panel=createChangePanel(key,name,rosters[key].filter(filter.filterPerson),source.groups,ages.roles,openPeopleGroups,group,periodValues(group,key),periodValues,filter);
       changePanels.set(key,panel);
       container.insertBefore(panel,container.children[index] || null);
     }
     if (panel) {panel.hidden=!selected;index++;}
   }
   byId('core').hidden=!chosen.includes('core');
-  if (!byId('core').hidden && !byId('core-lists').firstElementChild)
-    showCore(core,source.groups,ages.roles,peopleDistricts,openPeopleGroups);
+  if (!byId('core').hidden && byId('core-lists').dataset.state!==state) {
+    const selectedCore={...core,people:core.people.filter(filter.filterPerson),review:core.review.filter(filter.filterPerson)};
+    showCore(selectedCore,source.groups,ages.roles,peopleDistricts,openPeopleGroups,filter);
+    byId('core-lists').dataset.state=state;
+  }
 }
 function initPeople() {
   peopleDistricts=districtCatalog(source.groups,[...Object.values(rosters),core.review]);
+  initAreaPicker();
   const viewPicker=byId('people-view');
   const view=new URLSearchParams(location.search).get('peopleView')==='role' ? 'role' : 'area';
   viewPicker.querySelector('input[value="'+view+'"]').checked=true;
   byId('change-panels').dataset.view=view;
   viewPicker.addEventListener('change',event=>{
     byId('change-panels').dataset.view=event.target.value;
+    renderPeople();
     updateLink();
   });
   byId('people-change').addEventListener('toggle',event=>{
@@ -259,6 +351,7 @@ function initPeople() {
 function updateLink() {
   const group=Number(groupInput.value);
   const url=new URL(location.href);
+  savePeopleFilters(url);
   if (byId('change-panels').dataset.view==='role') url.searchParams.set('peopleView','role');
   else url.searchParams.delete('peopleView');
   if (openPeopleGroups.size) url.searchParams.set('peopleGroup',[...openPeopleGroups].sort().join(','));
@@ -279,7 +372,10 @@ async function start() {
     return response.json();
   }));
   ages.derongSunday=derongSunday;
-  rosters.core=core.people.map(person=>({
+  rosters.core=[...core.people,...core.review.map(p=>({
+    ...p,extra:'review',visits:p.counts.map(counts=>Number(counts.reduce((n,v)=>n+v,0)>=36))
+  }))].map(person=>({
+    extra:person.extra,visits:person.visits,
     name:person.name,group:person.group,age:person.age,district:person.district,
     counts:person.counts.map(year=>year.reduce((n,v)=>n+v,0))
   }));
