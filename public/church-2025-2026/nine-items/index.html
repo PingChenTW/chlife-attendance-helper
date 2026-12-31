@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183d38"><meta name="robots" content="noindex,nofollow,noarchive">
+  <title>全年九項人數比較｜新竹市召會</title>
+  <link rel="icon" href="../../icon.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head><body>
+<header><div class="wrap">
+  <div class="mast"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>新竹市召會</div>
+  <div class="intro"><div><p class="years">2025 ／ 2026</p><h1>全年九項人數比較</h1></div>
+    <label class="scope" for="scope">統計範圍<select id="scope" disabled><option>全召會</option></select></label></div>
+</div></header>
+<main class="wrap">
+  <p id="status" role="status">正在讀取正式週報…</p><noscript>請啟用 JavaScript 以查看分組統計。</noscript>
+  <div id="report" hidden>
+    <p class="coverage" id="coverage"></p>
+    <section id="profiles" aria-labelledby="overview">
+      <div class="section-heading"><h2 id="overview">全召會 · 九項總覽</h2><div class="legend"><span>2025</span><span>2026</span></div></div>
+      <fieldset id="item-picker"><legend>勾選比較項目（可複選）</legend>
+        <div class="cards" id="cards"></div></fieldset>
+      <p id="selection-status" role="status"></p>
+      <nav aria-label="跳至比較區塊"><a href="#weekly-trend">逐週折線圖</a><a href="#group-comparison" id="comparison-link">八組比較</a><a href="#age-distribution">年齡分布</a><a href="#people-change">人數組成與增減</a></nav>
+    </section>
+    <section class="chapter" id="weekly-trend" aria-labelledby="trend-title">
+      <h2 id="trend-title">各項 · 逐週折線圖</h2><div id="trend-panels"></div>
+    </section>
+    <section class="chapter" id="group-comparison" aria-labelledby="groups-title">
+      <h2 id="groups-title">各項 · 八組比較</h2><div id="group-panels"></div>
+    </section>
+    <section class="chapter" id="age-distribution" aria-labelledby="age-title">
+      <h2 id="age-title">各項 · 年齡分布</h2><div id="age-panels"></div>
+    </section>
+    <section class="chapter" id="people-change" aria-labelledby="change-title">
+      <h2 id="change-title">各項 · 人數組成與增減</h2>
+      <fieldset id="people-view"><legend class="roster-sr">人數組成與增減名單分類</legend>
+        <label><input type="radio" name="people-view" value="area" checked>依大組、小區</label>
+        <label><input type="radio" name="people-view" value="role">依身分別</label>
+      </fieldset>
+      <div class="people-filters" id="people-area">
+        <label>大組<select id="people-group"></select></label>
+        <label>小區<select id="people-district"></select></label>
+      </div>
+      <div class="people-filters" id="people-identity" hidden>
+        <label>身分別<select id="people-role"></select></label>
+      </div>
+      <div id="change-panels" aria-live="polite"></div>
+    </section>
+    <template id="trend-template">
+      <article class="panel weekly-panel">
+        <h3 class="metric-title"></h3><p class="trend-note hint"></p>
+        <div class="trend-legend"><span>2025</span><span>2026</span></div>
+        <div class="trend-plot"></div>
+        <div class="trend-inspect"><label>查看週次<select class="trend-week"></select></label><div class="trend-values" aria-live="polite"></div></div>
+        <details><summary>查看月份比較</summary><p class="month-note hint"></p><div class="months"></div></details>
+
+        <details><summary>查看逐週原始人數</summary><div class="weekly-table"></div></details>
+      </article>
+    </template>
+    <footer><details><summary>統計口徑與資料來源</summary>
+      <ul>
+        <li>2025 年第 1–52 週（1/5–12/28），2026 年第 1–52 週（1/4–12/27）。主日保留全部週次，各項週平均採兩年同週皆有數值的週次。</li>
+        <li>主日總覽採正式週報「主日」欄。具名出席以及中幹採點名，包含另列的兒童。受浸採 2025 年全年、2026 年至 12/27 的本地受浸名冊。</li>
+        <li>家聚會出訪與受訪分別計次。同姓名及已確認的異名先合併，再按最後出席大組、小區歸屬。訪客、福友、聖徒等通用標記從具名統計排除。</li>
+        <li>中幹採主日、禱告、小排各 52 週，每項同人同週最多一次。三項合計達 110 次即達 70% 門檻。</li>
+        <li>年齡層依名冊身分，青壯與中壯合列中壯，原站大學列大專。分組週報保留原始報列，具名資料採最後歸屬。兩者差額在明細另列。</li>
+        <li>2025 年生命讀經 1/26 缺週報，另有 8/31 全召會與八組小計的原始差異。分齡與名單以核實的點名範圍為準。折線缺值留空。</li>
+      </ul>
+    </details></footer>
+  </div>
+</main></body></html>

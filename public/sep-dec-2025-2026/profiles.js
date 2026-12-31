@@ -65,11 +65,11 @@ function personRow(person, roles, metric, groupName) {
   row.append(years,change);
   return row;
 }
-function profilePanel(id,name,scope) {
+function profilePanel(id,name,scope,periodLabel) {
   const panel=element('article',undefined,'panel profile');
   panel.dataset.metric=id;
   const heading=element('div',undefined,'section-heading');
-  heading.append(element('h3',name),element('span',scope+(id==='baptism'?' · 全年受浸':' · 9–12 月同期'),'profile-scope'));
+  heading.append(element('h3',name),element('span',scope+(' · '+(periodLabel ?? (id==='baptism'?'全年受浸':'9–12 月同期'))),'profile-scope'));
   panel.append(heading);
   return panel;
 }
@@ -79,13 +79,13 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
   for (const [id,name] of profileItems) {
     if (!chosen.includes(id)) continue;
     const scope=groups[group],distribution=distributions[id];
-    const agePanel=profilePanel(id,name,scope);
+    const agePanel=profilePanel(id,name,scope,distribution.periodLabel);
     const counts=element('p',undefined,'profile-totals');
     distribution.years.forEach((year,i)=>counts.append(element('b',(2025+i)+(id==='baptism' ? (i?' 至 12/27　':' 全年　') : ' 同期　')+format(year.total,distribution.places)+' '+distribution.unit)));
     const period=id==='core'?'兩期分別按達標人數計算。':id==='baptism'?'2025 採全年，2026 統計至 12/27。':
       (id==='sunday'?'各年齡層共用全召會剔除四週後保留的 ':'各年齡層共用總覽的 ')+distribution.weeks+' 個同期週。';
     const coverage=distribution.aggregateYear?' '+distribution.aggregateYear+' 年週報只提供大組人數，未提供年齡分布。':'';
-    agePanel.append(counts,element('p',distribution.measure+'。'+period+' 括號為該年占比。'+coverage,'hint'),ageChart(distribution,roles,id));
+    agePanel.append(counts,element('p',distribution.measure+'。'+(distribution.coverageNote ?? (period+' 括號為該年占比。'+coverage)),'hint'),ageChart(distribution,roles,id));
     ages.push(agePanel);
 
   }

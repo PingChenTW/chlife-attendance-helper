@@ -60,7 +60,7 @@ export function createCorePanel(data,groups,roles,filter) {
   const heading=node('div',undefined,'section-heading');
   const title=node('h3','中幹達標');
   title.id='core-title';
-  heading.append(title,node('span',filter.label+' · 9–12 月同期','profile-scope'));
+  heading.append(title,node('span',filter.label+' · '+(data.periodLabel ?? '9–12 月同期'),'profile-scope'));
   const years=node('p',undefined,'core-totals');
   years.append(node('strong','2025 年 '+format(totals[0])+' 人'),
     node('span','→'),node('strong','2026 年 '+format(totals[1])+' 人'),
