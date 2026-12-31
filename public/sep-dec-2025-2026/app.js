@@ -1,6 +1,6 @@
 import { weeklyValue, pairWeeks, summarize, agePeriod, districtValues, change } from './model.js';
 import { createTrend } from './trend.js';
-import { showCore } from './core.js';
+import { createCorePanel } from './core.js';
 import { districtCatalog } from './roster-tree.js';
 import { profileItems, selectedItems, renderAgeProfiles, createChangePanel } from './profiles.js';
 
@@ -311,21 +311,17 @@ function renderPeople() {
     let panel=changePanels.get(key);
     const selected=chosen.includes(key);
     if (!panel && selected) {
-      panel=createChangePanel(key,name,rosters[key].filter(filter.filterPerson),source.groups,ages.roles,openPeopleGroups,group,periodValues(group,key),periodValues,filter);
+      panel=key==='core'
+        ? createCorePanel(core,source.groups,ages.roles,filter)
+        : createChangePanel(key,name,rosters[key].filter(filter.filterPerson),source.groups,ages.roles,openPeopleGroups,group,periodValues(group,key),periodValues,filter);
       changePanels.set(key,panel);
       container.insertBefore(panel,container.children[index] || null);
     }
     if (panel) {panel.hidden=!selected;index++;}
   }
-  byId('core').hidden=!chosen.includes('core');
-  if (!byId('core').hidden && byId('core-lists').dataset.state!==state) {
-    const selectedCore={...core,people:core.people.filter(filter.filterPerson),review:core.review.filter(filter.filterPerson)};
-    showCore(selectedCore,source.groups,ages.roles,peopleDistricts,openPeopleGroups,filter);
-    byId('core-lists').dataset.state=state;
-  }
 }
 function initPeople() {
-  peopleDistricts=districtCatalog(source.groups,[...Object.values(rosters),core.review]);
+  peopleDistricts=districtCatalog(source.groups,[...Object.values(rosters),core.people,core.review]);
   initAreaPicker();
   const viewPicker=byId('people-view');
   const view=new URLSearchParams(location.search).get('peopleView')==='role' ? 'role' : 'area';
@@ -357,7 +353,7 @@ function updateLink() {
   if (openPeopleGroups.size) url.searchParams.set('peopleGroup',[...openPeopleGroups].sort().join(','));
   else if (group) url.searchParams.set('peopleGroup','0');
   else url.searchParams.delete('peopleGroup');
-  if (url.hash==='#core' && byId('core').hidden) url.hash='people-change';
+  if (url.hash==='#core' && !chosen.includes('core')) url.hash='people-change';
   url.searchParams.set('group',String(group));url.searchParams.set('items',chosen.join(','));
   if (activeMetric) url.searchParams.set('metric',activeMetric); else url.searchParams.delete('metric');
   url.searchParams.delete('age');
@@ -372,13 +368,6 @@ async function start() {
     return response.json();
   }));
   ages.derongSunday=derongSunday;
-  rosters.core=[...core.people,...core.review.map(p=>({
-    ...p,extra:'review',visits:p.counts.map(counts=>Number(counts.reduce((n,v)=>n+v,0)>=36))
-  }))].map(person=>({
-    extra:person.extra,visits:person.visits,
-    name:person.name,group:person.group,age:person.age,district:person.district,
-    counts:person.counts.map(year=>year.reduce((n,v)=>n+v,0))
-  }));
   source.fields.push('core');
   for (const week of source.weeks) {
     week.rows.forEach((row,g)=>{

@@ -131,30 +131,28 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
   const scope=filter.label;
   const partial=Boolean(filter.district || filter.role);
   const panel=profilePanel(metric,name,scope);
-  const isCore=metric==='core', baptism=metric==='baptism', reading=metric==='lifeStudy';
-  const weekly=!isCore && !baptism;
+  const baptism=metric==='baptism', reading=metric==='lifeStudy';
+  const weekly=!baptism;
   const divisor=metric==='sunday'?13:17;
-  const unit=weekly?(metric==='home'?'週平均人次':'週平均人數'):isCore?'達標人數':'全年受浸人數';
+  const unit=weekly?(metric==='home'?'週平均人次':'週平均人數'):'全年受浸人數';
   const digits=weekly?1:0;
   const display=n=>n==null?'—':format(n,digits);
   const available=reading?[false,true]:[true,true];
-  const bands=isCore ? [['new','新達標','up'],['same','兩期皆達標','flat'],['gone','今年未達標','down']]
-    : baptism ? [['old','2025 受浸','flat'],['new','2026 受浸','up']]
+  const bands=baptism ? [['old','2025 受浸','flat'],['new','2026 受浸','up']]
     : reading ? [['current','2026 有出席','flat']] : attendanceBands;
   const records=people.map(p=>{
     if (p.extra) return {...p,band:'extra'};
     const [a,b]=p.counts;
-    const band=isCore?(a<36?'new':b<36?'gone':'same'):baptism?(b?'new':'old'):reading?'current':changeBandFor(a,b);
-    const visits=isCore?[Number(a>=36),Number(b>=36)]:p.visits??p.counts;
+    const band=baptism?(b?'new':'old'):reading?'current':changeBandFor(a,b);
+    const visits=p.visits??p.counts;
     return {...p,band,visits};
   });
-  const note=isCore?'主日、禱告、小排共 51 次，達 36 次列入當年中幹。':
-    baptism?'2025 全年及 2026 至 12/27，各年每人計一次。':
+  const note=baptism?'2025 全年及 2026 至 12/27，各年每人計一次。':
     reading?'2025 僅有大組週報，個人名單與身分只列 2026 年。':
     '兩年各 17 週。兩年皆出席，增減 3 次以上列增加或減少，相差 0–2 次列「出席次數相近」。';
   panel.append(element('p',note+(metric==='sunday'?' 主日依 17 週含兒童紀錄分類，週平均依總覽採計的 13 週主日欄計算。':'')+
     (metric==='home'?' 出訪、受訪分別計次，同一人只列一筆。':''),'hint'));
-  if (!reading&&!isCore&&!baptism) {
+  if (!reading&&!baptism) {
     const rules=element('details',undefined,'flow-rule');
     rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。新增或恢復按 2026 出席次數分層。增加、相近、減少按兩年中較少一年的出席次數分層。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
     panel.append(rules);
@@ -291,7 +289,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     const foot=element('div',undefined,'flow-line flow-total');
     foot.append(element('strong',root?'合計':'小計'));
     const overall=totals.map((n,i)=>available[i]?Math.round(n*10)/10:weekly&&!partial&&(root||number)?Math.round((root?overview:targets)[i]*10)/10:null);
-    if(root&&!partial&&(weekly||isCore||baptism)) {
+    if(root&&!partial) {
       for(const i of [0,1])if(available[i]&&overall[i]!==Math.round(overview[i]*10)/10)throw Error('合計差異 '+metric+' '+group);
     }
     if(!partial&&(root||number)&&reading&&weekly){
@@ -335,7 +333,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     return detail;
   }
   renderBands(panel,records,true);
-  const hint=weekly?'週報另計包含未具名與重複登錄的人次。各分類分攤四捨五入尾差。':baptism?'週報另計為未具名受浸紀錄，身分列於未註明。':isCore?'點選分類查看具名者及兩年三項出席合計。':'各年度按具名者去重。點選分類可查看兩年次數。';
+  const hint=weekly?'週報另計包含未具名與重複登錄的人次。各分類分攤四捨五入尾差。':baptism?'週報另計為未具名受浸紀錄，身分列於未註明。':'各年度按具名者去重。點選分類可查看兩年次數。';
   panel.append(element('p',hint,'hint'));
   if (filter.area && !group) {
     const tree=element('div',undefined,'flow-tree');
@@ -345,11 +343,6 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     const target=weekly?overview.map(n=>Math.round(n*10)/10):[null,null];
     addBranches(tree,records,'group',groups.slice(1),p=>groups[p.group],target);
     panel.append(tree);
-  }
-  if (isCore) {
-    const link=element('a','查看中幹資格名單');
-    link.href='#core';
-    panel.append(link);
   }
   return panel;
 }
