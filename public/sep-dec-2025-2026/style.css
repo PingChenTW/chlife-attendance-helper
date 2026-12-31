@@ -61,6 +61,7 @@ select { font-size: 1rem; border: 1px solid #aab9ac; color: var(--ink); backgrou
 .age-band { background:#f4f4eb; border-radius:.35rem; padding:.5rem .65rem }
 .age-band.active-age { outline:2px solid var(--new); outline-offset:-2px }
 .age-band h5 { margin:0 0 .15rem; font-size:1rem }
+.excluded-children { margin-top:.4rem; padding-top:.35rem; border-top:1px solid #c6cec4; font-size:.95rem }
 .age-line { display:grid; grid-template-columns:auto minmax(12px,1fr) auto; align-items:center; gap:.1rem .4rem; font-size:.9rem }
 .age-line .frequency { grid-column:3; justify-self:end; color:var(--muted); line-height:1.1; margin-bottom:.2rem }
 .roster-tree { margin-top:.75rem }

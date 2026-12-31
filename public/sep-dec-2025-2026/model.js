@@ -72,12 +72,19 @@ export function districtValues(district,fields,metric,periods) {
 
 export function agePeriod(fields,ages,group,metric,period,aggregateOnly=false) {
   const divisor=metric==='baptism'?1:period.count;
-  const bands=ages.roles.map((_,age)=>{
-    const visits=aggregateOnly?[]:period.kept.map(w=>rowValue(fields,ages.weeks[w.date]?.[group]?.[age],metric));
+  function summarizeBand(age,field) {
+    const visits=aggregateOnly?[]:period.kept.map(w=>rowValue(fields,ages.weeks[w.date]?.[group]?.[age],field));
     if (!visits.length || visits.includes(null)) return {value:null,display:null,frequency:null};
     const frequency=visits.reduce((n,v)=>n+v,0);
     const value=frequency/divisor;
     return {value,display:value,frequency};
+  }
+  const bands=ages.roles.map((role,age)=>{
+    const band=summarizeBand(age,metric);
+    if (metric==='sunday' && role==='兒童') {
+      band.excludedChildren=summarizeBand(age,'childrenSundaySeparate').value;
+    }
+    return band;
   });
   // Allocate whole tenths using integer remainders so the visible bars add to the card.
   if (divisor>1 && bands.every(b=>b.value!==null)) {

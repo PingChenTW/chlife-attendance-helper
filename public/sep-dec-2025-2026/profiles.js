@@ -39,6 +39,16 @@ function ageChart(distribution,roles,metric) {
       if (metric!=='baptism' && frequency!==null) line.append(element('small','合計 '+format(frequency)+' 次','frequency'));
       band.append(line);
     });
+    if (years[0].bands[i].excludedChildren!==undefined) {
+      const note=element('div',undefined,'excluded-children');
+      note.append(element('strong','未受浸兒童（未計入）'));
+      years.forEach(({bands},y)=>{
+        const average=bands[i].excludedChildren;
+        const label=average===null?'缺資料':'週平均 '+format(average,places)+' 人';
+        note.append(element('div',`${2025+y}　${label}`));
+      });
+      band.append(note);
+    }
     chart.append(band);
   }
   return chart;

@@ -146,11 +146,18 @@ test('only pair reported dates and known counts by matching week, including both
 
 test('Sunday age composition uses the scope’s retained weeks and regular Sunday column', () => {
   const weeks=series([0,10,10,10,10,20]), children=[0,4,0,10,9,20];
-  const ages={roles:['child','adult'],weeks:Object.fromEntries(weeks.map(({date,value},i)=>
-    [date,[[[children[i],7],[value-children[i],0]]]]))};
-  const result=agePeriod(['sunday','childrenSundaySeparate'],ages,0,'sunday',summarize(weeks,'sunday'));
+  const separate=[30,15,6,9,18,24];
+  const ages={roles:['兒童','中壯'],weeks:Object.fromEntries(weeks.map(({date,value},i)=>
+    [date,[[[children[i],separate[i]],[value-children[i],0]]]]))};
+  const fields=['sunday','childrenSundaySeparate'];
+  const period=summarize(weeks,'sunday');
+  const result=agePeriod(fields,ages,0,'sunday',period);
   assert.equal(result.total,10);
   assert.deepEqual(result.bands.map(b=>[b.value,b.frequency]),[[5,10],[5,10]]);
+  assert.equal(result.bands[0].excludedChildren,7.5);
+  assert.equal(result.bands[1].excludedChildren,undefined);
+  ages.weeks[weeks[2].date][0][0][1]=null;
+  assert.equal(agePeriod(fields,ages,0,'sunday',period).bands[0].excludedChildren,null);
 });
 
 test('aggregate-only weeks supply group counts without inventing ages or filling missing dates', () => {
