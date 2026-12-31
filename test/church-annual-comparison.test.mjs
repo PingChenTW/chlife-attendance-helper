@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { periods, yearlyAverage } from '../public/church-2025-2026/model.js';
+import { periods, yearlyAverage, annualStats, sum } from '../public/church-2025-2026/model.js';
 
 test('the four-meeting comparison includes every reported week and uses the Sunday month of each year', () => {
   const d={
@@ -76,19 +76,46 @@ test('the annual people analysis and participation reports include the closed De
   for (const y of [0, 1]) {
     assert(people.people.some(row => row[6][y] === 52 && row[7][y] === 12));
   }
-  for (const slug of ['sunday', 'prayer']) {
+  for (const [j,slug] of ['sunday', 'small-groups', 'prayer'].entries()) {
     const report = await read(slug + '/data.json');
     assert.deepEqual(report.weeks, [52, 26, 26]);
     assert.equal(report.dates.at(-1), people.through[1]);
     assert.equal(report.weekly.length, 104);
     for (const g of report.groups.keys()) {
-      const half = report.weekly.slice(78);
-      for (const r of report.roles.keys()) {
-        const visits = half.reduce((n, week) => n + week[g][r], 0);
-        assert.equal(report.summary[2][g].visits[r], visits);
-        const active = report.summary[2][g].active[r];
-        assert(active >= Math.max(...half.map(w => w[g][r])) && active <= visits);
+      const rows=people.people.filter(p=>!g||p[0]===g);
+      for(const y of [0,1]){
+        const stats=annualStats(rows,y,people.frequency);
+        assert.equal(sum(stats.bands),stats.people);
+        const parts=report.summary.slice(y,y?3:1).map(scopes=>scopes[g]);
+        assert.equal(sum(parts.map(p=>sum(p.active)))-(y?report.overlap[g]:0),
+          rows.filter(p=>p[4+y][j]).length);
+        assert.equal(sum(parts.map(p=>sum(p.visits))),sum(rows.map(p=>p[4+y][j])));
+      }
+      for(const [p,period] of report.summary.entries()){
+        const first=[0,52,78][p];
+        for(const r of report.roles.keys()){
+          const weeks=report.weekly.slice(first,first+report.weeks[p]).map(w=>w[g][r]);
+          assert.equal(sum(weeks),period[g].visits[r]);
+          assert(period[g].active[r]>=Math.max(...weeks)&&period[g].active[r]<=sum(weeks));
+          if (!g) for(const key of ['visits','active']){
+            assert.equal(period[0][key][r],sum(period.slice(1).map(row=>row[key][r])));
+          }
+        }
       }
     }
+  }
+});
+
+test('annual directory contains masked names, one scope and one change class per person', async ()=>{
+  const d=JSON.parse(await readFile(new URL('../public/church-2025-2026/people.json',import.meta.url)));
+  for(const [g,,name,k,before,after,weeks,months,note] of d.people){
+    assert(g>=1&&g<=8&&/^.?O+.?$/u.test(name));
+    const diff=sum(after)-sum(before);
+    assert.equal(k,!sum(before)?0:!sum(after)?(note==='遷出'?6:5):diff>=10?1:diff<=-10?4:
+      Math.min(...weeks)>=36&&Math.min(...months)>=10?2:3);
+    for(const y of [0,1])assert(weeks[y]>=Math.max(...[before,after][y])&&weeks[y]<=52);
+  }
+  for(const period of d.excluded) for(const i of [0,1]){
+    assert.equal(period[0][i],sum(period.slice(1).map(row=>row[i])));
   }
 });

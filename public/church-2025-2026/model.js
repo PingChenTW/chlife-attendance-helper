@@ -16,13 +16,10 @@ export function periods(d,g,j,monthly) {
   dates.flatMap((date,i)=>date.slice(5,7)===month ? [d.weekly[y][i][g][j]] : [])
  )));
 }
-export function personalLine(label,a,b){return label+' '+b+' 次（'+sign(b-a)+' 次，'+percent(a,b)+'）'}
-export function reason(p,names){
- const [,,,cat,a,b,weeks,months,note]=p;
- if(cat===4)return '兩年各出席 '+weeks.join('、')+' 週，涵蓋 '+months.join('、')+' 個月';
- if(cat===0)return '2025 同期三項皆為零，2026 出席 '+weeks[1]+' 週';
- if(cat===1)return '2025 同期出席 '+weeks[0]+' 週，2026 同期三項皆為零';
- const parts=a.map((v,i)=>[names[i],b[i]-v]).filter(v=>v[1]!==0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([n,v])=>n+' '+sign(v)+' 次');
- if(cat===5)parts.push('出席週數 '+sign(weeks[1]-weeks[0])+' 週');
- return parts.join('、')||'兩年各類聚會次數相同';
+export function annualStats(rows, year, frequency) {
+ const active=rows.filter(p=>p[6][year]>0);
+ const visits=sum(active.map(p=>sum(p[4+year])));
+ const bands=frequency.map(()=>0);
+ for(const p of active) bands[frequency.findIndex(([,min])=>p[6][year]>=min)]++;
+ return {people:active.length, visits, mean:active.length?visits/active.length:null, bands};
 }

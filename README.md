@@ -16,7 +16,7 @@
 
 [新竹市召會 9–12 月人數統計](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)可比較 2025、2026 年全召會及八大組的八項週報數字。逐週折線可點選週次查看兩年的原始數字，主日以菱形標出當年全召會最高兩週及最低兩週。八個大組皆剔除當年相同的四週。
 
-主日、禱告、小排的分期報表與手機 Excel 入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期身分統計中的中壯含原站青壯與中壯。生命讀經保留在[年度比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/?meeting=life-study)，不另提供三期專頁或下載。
+主日、禱告、小排的分期報表與手機 Excel 入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期與年度人員分析都使用同一份具名出席紀錄，分期名冊只補身分。可切換平均每週人數、不重複人數與累計人次。生命讀經保留在[年度比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/?meeting=life-study)，不另提供三期專頁或下載。
 
 2026-11-09 新增連線監測：手機先確認輔助服務，再載入小區與名單；錯誤顯示失敗階段與短查詢碼。公開統計新增初始化、連線失敗及限流次數；匿名診斷不包含姓名或出席，不自動重送點名。維護與限制見 [DIAGNOSTICS.md](DIAGNOSTICS.md)。這不能回補或證明 11/8 的唯一故障原因。
 
@@ -28,9 +28,9 @@
 
 [全召會 2025、2026 年 1–12 月聚會比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)涵蓋全召會與八個大組的主日、小排、禱告、生命讀經，保留最高及最低週。逐月、逐週及手機版 Excel 都包含 12 月。2026 生命讀經採完整 52 週統計週報，上下半年各 26 週；人員變化與遮名名單涵蓋兩年各 52 週，年齡報表另標資料日。
 
-[全召會一般小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)提供全召會及第一至第八大組的獨立網址，主畫面只顯示一般小排，身分與兒童細項收合呈現。兒童只列一項去重數：分期名冊可確認的兒童參加一般小排或兒童排至少一項，同週只計一次。資料期間為 2025 全年及 2026 上下半年至 12/27（52、26、26 週）。手機版 Excel 尚未按新口徑更新，暫停從網頁下載。
+[全召會一般小排三期比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/)提供全召會及八大組獨立網址與 Excel。兒童細項另列：名冊可確認為兒童者，參加一般小排或兒童排同週只計一次，不回加一般小排或年度人次。三期為 2025 全年及 2026 上下半年至 12/27（52、26、26 週）。
 
-[八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)預設比較一般小排總出席；展開細項可比較去重兒童數。各期同姓名視為同一人，依最後大組歸類。
+[八個大組小排統計表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/small-groups/#all-groups)預設比較一般小排週平均。三項聚會同名跨組合併，兩年皆歸到最後出席的大組及小區。同週三項算 1 人、3 人次、1 週；同一人兩半年皆有出席，全年仍只計 1 人。具名福音朋友納入；訪客代稱、泛稱及編號等另列原始紀錄筆數。遷出不刪除歷史出席。年度總覽不是在冊人數，正式週報及年齡統計各有獨立範圍。
 
 **[手機使用說明（可貼到 LINE 分享）](https://pingchentw.github.io/chlife-attendance-helper/help.html)**：四步點名、名單編輯、兒童點名、報表與八個大組入口。點名及報表畫面上方的「說明」會保留原大組；說明頁可複製分享網址，不讀取姓名或出席資料，也不需要啟動後端。
 

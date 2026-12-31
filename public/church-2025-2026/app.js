@@ -1,4 +1,4 @@
-import {colors,sum,avg,yearlyAverage,periods,sign,percent,personalLine,reason} from './model.js';
+import {colors,sum,avg,yearlyAverage,periods,sign,percent,annualStats} from './model.js';
 const el=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const change=(a,b)=>b>a?'up':b<a?'down':'';
@@ -16,10 +16,13 @@ try{
  let scope=/^[1-8]$/.test(query.get('group'))?Number(query.get('group')):0;
  const meetingKeys=['sunday','small-groups','prayer','life-study'];
  let meeting=Math.max(0,meetingKeys.indexOf(query.get('meeting'))),shown=24;
- opts(el('scope'),namesOpts(groups));opts(el('listGroup'),namesOpts(['全部大組',...groups.slice(1)]));
+ opts(el('scope'),namesOpts(groups));
  for(const id of ['meeting','groupMeeting'])opts(el(id),namesOpts(meetings));
  el('meeting').value=el('groupMeeting').value=meeting;
- opts(el('kind'),[...namesOpts(ind.categories),['遷出（無出席之內）',6]]);
+ const band=weeks=>ind.frequency.findIndex(([,min])=>weeks>=min);
+ const choices=[['全部人員','all'],...namesOpts(ind.categories),...[0,1].flatMap(y=>
+   ind.frequency.map(([label],i)=>[`${2025+y} ${label}`,`f${y}${i}`]))];
+ opts(el('kind'),choices);
  function updateMeetingLinks(){
    const page=new URL(location.href);
    if(scope)page.searchParams.set('group',scope);else page.searchParams.delete('group');
@@ -53,51 +56,103 @@ try{
   rows.forEach((_,i)=>{if(monthly||i===0||data.dates[1][i].slice(5,7)!==data.dates[1][i-1].slice(5,7))svg+='<text text-anchor="middle" x="'+x(i)+'" y="233" fill="#40565a" font-size="15">'+(monthly?i+1:+data.dates[1][i].slice(5,7))+'月</text>'});
   el('chart').innerHTML=svg+'</svg>';
   el('chartnote').textContent=monthly?'每月按該年實際主日歸月，以該月週數計算平均。':'每個色塊依 2026 年主日月份區分。第 22 週分別為 2025/6/1 與 2026/5/31。';
-  if(meeting===readingIndex){
-   const weeks=data.weekly[1].map(row=>row[scope][meeting]);
-   el('chartnote').textContent=`2026 年${groups[scope]}平均每週：上半年 ${nf(avg(weeks.slice(0,26)),1)} 人，下半年 ${nf(avg(weeks.slice(26)),1)} 人，各計 26 週。`+el('chartnote').textContent+' 2025 年 1/26 缺週報，1 月平均採 3 週，全年採 51 週。8/31 原表全召會為 518 人，八組分項合計 521 人，依原表分別呈現。';
-  }
+  const halves=data.weekly.map((year,i)=>{
+   const weeks=year.map(row=>row[scope][meeting]);
+   return `${2025+i} 上半年 ${nf(avg(weeks.slice(0,26)),1)} 人、下半年 ${nf(avg(weeks.slice(26)),1)} 人。`;
+  });
+  el('chartnote').textContent=halves.join(' ')+el('chartnote').textContent;
+  if(meeting===readingIndex)el('chartnote').textContent+=' 2025 年 1/26 缺週報，全年採 51 週。8/31 原表全召會 518 人，八組合計 521 人。2026 年採完整 52 週。';
   el('series').innerHTML=table([monthly?'月份':'週次／日期¹','2025','2026','增減','增減率'],rows.map(([a,b],i)=>['<span style="background:'+colors[monthly?i:+data.dates[1][i].slice(5,7)-1]+'">'+(monthly?(i+1)+' 月':'W'+String(i+1).padStart(2,'0')+'<br>'+data.dates[0][i].slice(5)+' / '+data.dates[1][i].slice(5))+'</span>',nf(a,d),nf(b,d),'<span class="'+(a===null||b===null?'':change(a,b))+'">'+(a===null||b===null?'—':sign(b-a,d))+'</span>',a===null||b===null?'—':percent(a,b)]))+(!monthly?'<small>¹ 左為 2025 主日，右為 2026 主日。</small>':'');
-  el('grouptable').innerHTML=table(['組別','2025','2026','差額','增減率'],[...groups.keys()].map(g=>{const [a,b]=[0,1].map(y=>yearlyAverage(data,g,meeting,y));return ['<button class="link" data-scope="'+g+'">'+groups[g]+'</button>',nf(a,1),nf(b,1),'<span class="'+change(a,b)+'">'+sign(b-a,1)+'</span>',percent(a,b)]}));
+  el('grouptable').innerHTML=table(['組別','2025','2026','差額','增減率','基數比'],groups.map((name,g)=>{
+   const [a,b]=[0,1].map(y=>yearlyAverage(data,g,meeting,y));
+   return [`<button class="link" data-scope="${g}">${name}</button>`,nf(a,1),nf(b,1),sign(b-a,1),percent(a,b),nf(b*100/ind.baseline2026[g],1)+'%'];
+  }));
  }
  function age(){
   const [a,b]=data.age.map(y=>y[scope]);const max=Math.max(...a.slice(4),...b.slice(4),1);
   el('ageStats').innerHTML='<p><b>平均年齡 '+a[2]+' → '+b[2]+' 歲</b>　中位數 '+a[3]+' → '+b[3]+' 歲</p><p class="muted">2025 有出生年 '+nf(a[0])+' 人、缺 '+nf(a[1])+' 人。2026 有出生年 '+nf(b[0])+' 人、缺 '+nf(b[1])+' 人。</p>';
   el('ageBars').innerHTML=data.bands.map((band,i)=>'<div class="agepair"><strong>'+band+'</strong>'+[a,b].map((v,y)=>'<div class="agebar"><span>'+(2025+y)+'</span><div class="track"><span class="bar" style="width:'+(100*v[i+4]/max)+'%"></span></div><span>'+nf(v[i+4])+' 人（'+(100*v[i+4]/v[0]).toFixed(1)+'%）</span></div>').join('')+'</div>').join('');
  }
- function setArea(){
-  const g=+el('listGroup').value,by=new Map();
-  for(const p of ind.people){if(g&&p[0]!==g)continue;const key=p[0]+'|'+p[1];if(!by.has(key))by.set(key,{g:p[0],area:p[1],added:0,lost:0,moved:0,before:0,after:0});const x=by.get(key);x.added+=p[3]===0;x.lost+=p[3]===1;x.moved+=p[8]==='遷出';x.before+=sum(p[4])>0;x.after+=sum(p[5])>0}
-  opts(el('area'),[['全部小區',''],...[...by].map(([key,x])=>[(g?'':groups[x.g]+'／')+x.area,key])]);
-  const countShare=(n,total)=>n+' 人<br><small>'+(total?(100*n/total).toFixed(1)+'%':'—')+'</small>';
-  el('areaStats').innerHTML=table(['大組／小區','新增','無出席','其中遷出'],[...by.values()].map(x=>[esc(groups[x.g]+'／'+x.area),'<span class="up">'+countShare(x.added,x.after)+'</span>','<span class="down">'+countShare(x.lost,x.before)+'</span>',x.moved+' 人']));
+ const areaKey=p=>groups[p[0]]+'／'+p[1];
+ function setArea(pp){
+  const by=new Map();
+  for(const p of pp){
+   const key=areaKey(p);
+   if(!by.has(key))by.set(key,[0,0,0,0,0]);
+   const row=by.get(key);
+   row[0]+=p[6][0]>0;row[1]+=p[6][1]>0;
+   row[2]+=p[3]===0;row[3]+=p[3]===5;row[4]+=p[3]===6;
+  }
+  opts(el('area'),[['全部小區',''],...[...by.keys()].map(key=>[key,key])]);
+  el('areaStats').innerHTML=table(['大組／小區','2025','2026','新增或恢復','今年未出席','已遷出'],
+    [...by].map(([key,row])=>[esc(key),...row]));
  }
  function list(){
-  const g=+el('listGroup').value,area=el('area').value,k=+el('kind').value;
-  const rows=ind.people.filter(p=>(!g||p[0]===g)&&(!area||p[0]+'|'+p[1]===area)&&(k===6?p[8]==='遷出':p[3]===k));
-  el('listcount').textContent=(g?groups[g]:'全召會')+' · '+el('kind').selectedOptions[0].text+' · 共 '+nf(rows.length)+' 人，已顯示 '+Math.min(rows.length,shown)+' 人。';
-  let last='';el('names').innerHTML=rows.slice(0,shown).map(p=>{const [g,a,n,k,old,now,,,note]=p,title=groups[g]+' · '+a;let section='';if(title!==last){last=title;section='<h4 class="district">'+esc(title)+'</h4>'}
-   return section+'<div class="person"><h4>'+esc(n)+'　<span class="muted">'+esc([note,reason(p,personalMeetings)].filter(Boolean).join(' · '))+'</span></h4><p class="'+change(sum(old),sum(now))+'">'+personalLine('合計',sum(old),sum(now))+'</p><div class="values">'+personalMeetings.map((m,i)=>'<span class="'+change(old[i],now[i])+'">'+personalLine(m,old[i],now[i])+'</span>').join('')+'</div></div>'}).join('');
+  const area=el('area').value,k=el('kind').value,transfer=el('transfer').value;
+  const rows=ind.people.filter(p=>(!scope||p[0]===scope)&&(!area||areaKey(p)===area)&&
+   (!transfer||(p[8]==='遷出')===(transfer==='yes'))&&
+   (k==='all'||(k.startsWith('f')?band(p[6][+k[1]])===+k[2]:p[3]===+k)));
+  el('listcount').textContent=groups[scope]+' · '+el('kind').selectedOptions[0].text+' · 共 '+nf(rows.length)+' 人，已顯示 '+Math.min(rows.length,shown)+' 人。';
+  el('names').innerHTML=rows.slice(0,shown).map(p=>{
+   const [,,name,kind,old,now,weeks,months,note]=p;
+   const values=[old,now].map((v,y)=>[2025+y,...v,sum(v),weeks[y],months[y]]);
+   const diff=sum(now)-sum(old);
+   return `<div class="person"><h4>${esc(areaKey(p))} · ${esc(name)} ${note?'（已標記遷出）':''}</h4>
+    <p>${ind.categories[kind]} · ${sign(diff)} 人次</p>`+
+    table(['年',...personalMeetings,'人次','週','月'],values)+'</div>';
+  }).join('');
   el('more').hidden=shown>=rows.length;
-  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.kind===k)));
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===k)));
+ }
+ function totals(pp){
+  const stats=[0,1].map(y=>annualStats(pp,y,ind.frequency));
+  const metrics=[['出席人數','人',s=>s.people],['累計出席','人次',s=>s.visits],
+   ['規律聚會','人',s=>s.bands[0]],['至少 26 週','人',s=>s.bands[0]+s.bands[1]],['平均每人出席','次',s=>s.mean]];
+  el('highlights').innerHTML=metrics.slice(0,4).map(([label,unit,get])=>{
+   const [a,b]=stats.map(get);
+   return `<article class="card"><b>${label}</b><div><strong>${nf(b)}</strong> ${unit}</div>
+    <small class="${change(a,b)}">較去年 ${sign(b-a)} ${unit}</small></article>`;
+  }).join('');
+  el('yearStats').innerHTML=table(['指標','2025','2026','增減'],metrics.map(([label,unit,get],i)=>{
+   const [a,b]=stats.map(get),d=i===4?1:0;
+   return [`${label}（${unit}）`,nf(a,d),nf(b,d),a===null||b===null?'—':sign(b-a,d)];
+  }));
+  el('visits').innerHTML=table(['聚會','2025 人','2026 人','2025 人次','2026 人次'],personalMeetings.map((m,j)=>{
+   const visits=[4,5].map(i=>pp.map(p=>p[i][j]));
+   return [m,...visits.map(v=>nf(v.filter(Boolean).length)),...visits.map(v=>nf(sum(v)))];
+  }));
+  el('excluded').innerHTML=table(['排除紀錄（筆）','2025','2026 上','2026 下'],
+   ['訪客／福友等代稱','泛稱、編號或待核'].map((label,i)=>[label,...ind.excluded.map(p=>nf(p[scope][i]))]));
+  const bands=ind.frequency.map(([label,min],i)=>{
+   const top=i?ind.frequency[i-1][1]-1:52;
+   const counts=stats.map(s=>s.bands[i]);
+   return [`${label}<br><small>${min}–${top} 週</small>`,...counts.map((n,y)=>
+    `<button class="link" data-kind="f${y}${i}">${nf(n)} 人</button><span class="track"><i class="bar" style="width:${100*n/(stats[y].people||1)}%"></i></span>`),sign(counts[1]-counts[0])];
+  });
+  el('bands').innerHTML=table(['頻率','2025','2026','增減'],[...bands,['合計',...stats.map(s=>nf(s.people)),sign(stats[1].people-stats[0].people)]]);
  }
  function overview(){
   el('smallGroupReport').href=scope?'small-groups/group-'+scope+'.html':'small-groups/';
-  document.querySelectorAll('.scopeName').forEach(e=>e.textContent=groups[scope]);el('scope').value=scope;el('listGroup').value=scope;setArea();
+  document.querySelectorAll('.scopeName').forEach(e=>e.textContent=groups[scope]);el('scope').value=scope;
   el('cards').innerHTML=meetings.map((m,j)=>{
    const [a,b]=[0,1].map(y=>yearlyAverage(data,scope,j,y));
    const coverage=j===readingIndex?'（51 週）':'';
    return '<article class="card"><b>'+m+'</b><div><strong>'+nf(b,1)+'</strong> 人</div><small>2025　'+nf(a,1)+' 人'+coverage+'</small><span class="'+change(a,b)+'">'+sign(b-a,1)+' 人（'+percent(a,b)+'）</span></article>';
   }).join('');
   const pp=ind.people.filter(p=>!scope||p[0]===scope),nn=pp.length;const count=k=>pp.filter(p=>p[3]===k).length;
-  el('denom').textContent='2025 至 12/28、2026 至 12/27，各 52 週。主日、小排、禱告至少出席一次且身分可比對的有 '+nf(nn)+' 人。各類占比皆以這些人為分母。';
-  el('classes').innerHTML=ind.categories.map((v,k)=>'<button type="button" data-kind="'+k+'"><span>'+v+'</span><small><strong class="'+([0,2].includes(k)?'up':[1,3].includes(k)?'down':'')+'">'+nf(count(k))+'</strong>人　'+(count(k)*100/nn).toFixed(1)+'%</small></button>').join('');
-  const [zero,weak,unclear]=ind.audit[scope];el('moved').textContent='無出席紀錄者中有 '+pp.filter(p=>p[8]==='遷出').length+' 人標為遷出。另有 '+count(-1)+' 人兩年皆有出席、變化未達分類門檻。身分待核 '+unclear+' 筆及訪客、泛稱等 '+weak+' 筆另計；'+nf(zero)+' 筆兩年皆無出席。';
+  setArea(pp);totals(pp);
+  el('denom').textContent=`兩年不重複出席 ${nf(nn)} 人，其中兩年皆有出席 ${nf(nn-count(0)-count(5)-count(6))} 人。每人只歸一類，點分類查看名單。`;
+  el('classes').innerHTML=ind.categories.map((v,k)=>`<button type="button" data-kind="${k}"><span>${v}</span><small><strong>${nf(count(k))}</strong>人　${nf(count(k)*100/nn,1)}%</small></button>`).join('');
+  el('moved').textContent=`另有 ${pp.filter(p=>p[8]&&p[6][1]).length} 人今年有出席且有遷出標記，保留在原出席分類，不重複加計。`;
   shown=24;trend();age();list();
  }
  el('scope').onchange=()=>{scope=+el('scope').value;overview()};el('grouptable').onclick=e=>{const b=e.target.closest('[data-scope]');if(b){scope=+b.dataset.scope;overview();el('overview').scrollIntoView()}};
  el('meeting').onchange=el('groupMeeting').onchange=e=>{meeting=+e.target.value;el('meeting').value=el('groupMeeting').value=meeting;trend()};el('period').onchange=trend;
- el('classes').onclick=e=>{const b=e.target.closest('[data-kind]');if(b){el('kind').value=b.dataset.kind;shown=24;list();el('listcount').scrollIntoView()}};
- el('listGroup').onchange=()=>{setArea();shown=24;list()};el('area').onchange=el('kind').onchange=()=>{shown=24;list()};el('more').onclick=()=>{shown+=36;list()};
+ el('classes').onclick=el('bands').onclick=e=>{
+  const b=e.target.closest('[data-kind]');if(!b)return;
+  el('kind').value=b.dataset.kind;el('area').value=el('transfer').value='';
+  shown=24;list();el('directory').open=true;el('directory').scrollIntoView();
+ };
+ el('transfer').onchange=el('area').onchange=el('kind').onchange=()=>{shown=24;list()};el('more').onclick=()=>{shown+=36;list()};
  overview();el('report').hidden=false;el('status').hidden=true;
 }catch(error){el('status').textContent='資料未能載入。請重新整理，或使用上方的手機版 Excel。';console.error(error)}

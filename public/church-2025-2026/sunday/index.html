@@ -1,13 +1,20 @@
 <!doctype html><html lang="zh-Hant"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#183f48">
-<title>主日三期比較｜新竹市召會</title><link rel="stylesheet" href="../participation.css"><script defer src="../participation.js?v=dec27b"></script></head>
-<body><header><div class="wrap"><p>新竹市召會　／　全召會與八個大組</p><h1>主日三期比較</h1>
-<p>2025 全年、2026 上半年、2026 下半年至 12/27</p>
-<nav aria-label="報表連結"><a href="mobile-report.xlsx?v=dec27b" download="主日_三期比較_手機版.xlsx">下載主日手機版 Excel</a><a href="#groups">八個大組比較</a><a href="../#meeting-reports">全召會聚會比較首頁</a></nav></div></header>
-<main class="wrap"><p id="loading" role="status">正在讀取主日統計…</p><div id="report" hidden>
-<div class="scope-box controls"><label>檢視範圍<select id="scope"></select></label><label>統計方式<select id="measure"><option value="visits">平均每週人數</option><option value="active">各期出席人數</option></select></label></div>
-<section><h2 id="summary-title"></h2><p class="muted" id="interpretation"></p><div id="cards" class="cards"></div><p class="trend" id="trend"></p></section>
-<section><h2>各年齡與生活階段</h2><p class="muted">中壯包含原站的青壯與中壯。長條用同一刻度比較人數，旁註為該組、該期主日出席的占比，分母包含身分未註明者。</p><div id="role-charts" class="roles"></div></section>
-<section id="groups"><h2>八個大組比較</h2><div class="table-box"><label class="picker">比較身分<select id="group-role"></select></label>
-<table><caption id="group-caption"></caption><thead><tr><th scope="col">組別</th><th scope="col">2025<br>全年</th><th scope="col">2026<br>上半年</th><th scope="col">2026<br>下半年</th><th scope="col">下比上<br>人／%</th></tr></thead><tbody id="group-body"></tbody><tfoot id="group-foot"></tfoot></table></div></section>
-<footer>資料取自召會生活人數統計原站八組主日逐人點名。兒童含學齡前及國小，青少年含國中、中學及高中。各期依原站身分分類，無法由此推算實歲。已確認的換區紀錄逐週合併，已確認不同人的名冊分開計。Excel 末頁提供 104 週彙總。</footer></div></main></body></html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#183f48">
+<title>主日三期比較｜新竹市召會</title>
+<link rel="stylesheet" href="../participation.css?v=annual3"><script defer src="../participation.js?v=annual3"></script></head>
+<body><header><div class="wrap"><p>新竹市召會　／　具名出席</p><h1>主日三期比較</h1>
+<p>2025 全年 52 週、2026 上下半年各 26 週，至 12/27</p>
+<nav aria-label="報表連結"><a id="home" href="../#meeting-reports">回年度總覽</a>
+<a href="#all-groups">八組比較</a><a id="download" href="mobile-report.xlsx?v=annual3" download>下載 Excel ↓</a></nav></div></header>
+<main class="wrap"><p id="loading" role="status">正在讀取統計…</p><div id="report" hidden>
+<div class="scope-box controls"><label>檢視範圍<select id="scope"></select></label>
+<label>統計方式<select id="measure"><option value="weekly">平均每週人數</option><option value="active">不重複出席人數</option><option value="visits">累計出席人次</option></select></label></div>
+<section><h2 id="summary-title"></h2><p class="muted" id="interpretation"></p><div id="cards" class="cards"></div><p class="trend" id="trend"></p>
+<details><summary>逐月及上下半年週平均</summary><div class="table-box"><table><thead><tr><th>期間</th><th>2025</th><th>2026</th></tr></thead><tbody id="monthly"></tbody></table></div></details></section>
+<section id="students"><h2>各身分比較</h2><p class="muted">兒童含學齡前、國小，青少年含國中、中學及高中，中壯含青壯。身分缺漏或衝突列未註明，仍納入總計與占比分母。</p>
+<div id="role-charts" class="roles"></div></section>
+<section id="groups"><h2 id="all-groups">八個大組比較</h2><div class="table-box"><label class="picker">比較身分<select id="group-role"></select></label>
+<table><caption id="group-caption"></caption><thead><tr><th scope="col">組別</th><th scope="col">2025<br>全年</th><th scope="col">2026<br>上半年</th><th scope="col">2026<br>下半年</th><th id="difference" scope="col"></th></tr></thead><tbody id="group-body"></tbody><tfoot id="group-foot"></tfoot></table></div></section>
+<footer>出席取自年度逐人紀錄，身分取自該項聚會的分期名冊。同名跨組合併，兩年統一歸到最後出席大組及小區。具名福音朋友納入，代稱、編號等另計。與正式週報統計範圍不同。</footer>
+</div></main></body></html>
