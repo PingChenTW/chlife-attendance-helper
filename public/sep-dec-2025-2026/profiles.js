@@ -93,7 +93,7 @@ export function renderAgeProfiles(distributions,chosen,group,groups,roles) {
 }
 
 const attendanceBands = [
-  ['new','新增或恢復','up'], ['more','出席增加','up'], ['same','持續出席','flat'],
+  ['new','新增或恢復','up'], ['more','出席增加','up'], ['same','出席次數相近','flat'],
   ['less','出席減少','down'], ['gone','今年無出席','down']
 ];
 export function changeBandFor(a,b) {
@@ -151,12 +151,12 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
   const note=isCore?'主日、禱告、小排共 51 次，達 36 次列入當年中幹。':
     baptism?'2025 全年及 2026 至 12/27，各年每人計一次。':
     reading?'2025 僅有大組週報，個人名單與身分只列 2026 年。':
-    '兩年各 17 週。兩年皆出席，增減 3 次以上列增加或減少，相差 0–2 次列持續。';
+    '兩年各 17 週。兩年皆出席，增減 3 次以上列增加或減少，相差 0–2 次列「出席次數相近」。';
   panel.append(element('p',note+(metric==='sunday'?' 主日依 17 週含兒童紀錄分類，週平均依總覽採計的 13 週主日欄計算。':'')+
     (metric==='home'?' 出訪、受訪分別計次，同一人只列一筆。':''),'hint'));
   if (!reading&&!isCore&&!baptism) {
     const rules=element('details',undefined,'flow-rule');
-    rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。持續出席中，兩年各至少 11 次者列堅定持續。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
+    rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。兩年皆有出席且相差 0–2 次者，依兩年中較少一年的出席次數分層。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
     panel.append(rules);
   }
   const unitLabel=element('div',undefined,'flow-line flow-head');
@@ -171,7 +171,15 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     const list=element('ul',undefined,'change-roster');
     for(const p of rows){
       const item=personRow(p,roles,metric,groups[p.group]);
-      if(metric==='sunday'&&weekly)item.append(element('small','總覽採計 '+p.visits.join(' → ')+' 次'));
+      if(metric==='sunday') {
+        const years=item.querySelector('.person-years');
+        years.prepend(element('b','17 週出席'));
+        const included=element('div',undefined,'person-years included');
+        included.append(element('b','13 週採計'),element('span','2025　'+p.visits[0]+' 次'),
+          element('span','→'),element('span','2026　'+p.visits[1]+' 次'));
+        item.insertBefore(included,years.nextElementSibling);
+        if(p.visits.every(n=>n===0)) item.append(element('small','兩年均未計入週平均','uncounted'));
+      }
       if(reading||baptism) {
         item.replaceChildren(item.firstChild,item.children[1]);
         item.append(element('span',reading?'2026 出席 '+p.counts[1]+' 次':(p.counts[1]?'2026':'2025')+' 年受浸'));
@@ -179,6 +187,55 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
       list.append(item);
     }
     return list;
+  }
+  function renderFrequency(item,people,a,b) {
+    const ranges=[[1,3],[4,7],[8,10],[11,14],[15,metric==='home'?Infinity:17]];
+    const buckets=ranges.map(([low,high])=>{
+      const members=people.filter(p=>{
+        const minimum=Math.min(...p.counts);
+        return minimum>=low && minimum<=high;
+      });
+      const visits=[0,1].map(i=>members.reduce((sum,p)=>sum+p.visits[i],0));
+      const label=Number.isFinite(high)?low+'–'+high+' 次':low+' 次以上';
+      return {label,members,visits};
+    });
+    const averages=[a,b].map((target,i)=>allocate(buckets,i,divisor,target));
+    const box=element('div',undefined,'frequency-breakdown');
+    box.append(element('p','按兩年中較少一年的出席次數分層。例如 10 次變 12 次，列入 8–10 次。','frequency-help'));
+    const header=element('div',undefined,'flow-line frequency-columns');
+    for(const label of ['出席次數','2025','2026','增減'])header.append(element('span',label));
+    box.append(header);
+    for(const [i,bucket] of buckets.entries()) {
+      const {label,members,visits}=bucket;
+      const detail=detailRow(label,'frequency-band');
+      detail.dataset.range=label;
+      const line=detail.firstChild;
+      const caption=element('span',undefined,'frequency-name');
+      caption.append(element('strong',label),element('small',format(members.length)+' 人'));
+      line.firstChild.replaceChildren(caption);
+      values(line,averages[0][i],averages[1][i]);
+      if(!members.length) {
+        const empty=element('div',undefined,'flow-line frequency-empty');
+        empty.append(...line.children);
+        box.append(empty);
+        continue;
+      }
+      lazyOpen(detail,()=>{
+        const title='總覽採計的 '+divisor+' 週';
+        const sums=visits.map((n,y)=>(2025+y)+' 年 '+format(n)+' 次');
+        detail.append(element('p',title+'　'+sums.join('，'),'frequency-sums'),listOf(members));
+      });
+      box.append(detail);
+    }
+    const subtotal=element('div',undefined,'flow-line frequency-total');
+    subtotal.append(element('strong','五層合計'));
+    values(subtotal,a,b);
+    box.append(subtotal);
+    if(metric==='sunday') {
+      const zero=people.filter(p=>p.visits.every(n=>n===0)).length;
+      if(zero) box.append(element('p','其中 '+format(zero)+' 人兩年均未計入週平均。展開名單可核對完整 17 週與總覽採計的次數。','frequency-help'));
+    }
+    item.append(box);
   }
   function renderBands(box,members,root=false,number=null,targets=[null,null]) {
     const rows=bands.map(([id,label,color])=>{
@@ -193,7 +250,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     const columns=[0,1].map(i=>weekly?allocate(rows,i,divisor,targets[i]):rows.map(row=>row.visits[i]));
     for (const [j,row] of rows.entries()){
       const {id,label,color,people}=row;
-      const item=detailRow(label,'flow-band');
+      const item=detailRow(label,'flow-band',root && id==='same' && !isCore && people.length>0);
       item.dataset.band=id;
       const line=item.firstChild;
       line.firstChild.classList.add(color);
@@ -217,14 +274,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
         item.append(element('p',label+'（'+format(people.length)+' 人）','flow-count'));
         const sorted=people.slice().sort((x,y)=>Math.abs(y.counts[1]-y.counts[0])-Math.abs(x.counts[1]-x.counts[0])||y.counts[1]-x.counts[1]);
         if (id==='same'&&!isCore) {
-          for (const [firm,title] of [[true,'堅定持續'],[false,'一般持續']]) {
-            const subset=sorted.filter(p=>(Math.min(...p.counts)>=11)===firm);
-            if(!subset.length)continue;
-            const section=element('details',undefined,'flow-sub');
-            section.append(element('summary',title+'（'+subset.length+' 人）'+(firm?' · 兩年各至少 11 次':'')));
-            lazyOpen(section,()=>section.append(listOf(subset)));
-            item.append(section);
-          }
+          renderFrequency(item,sorted,a,b);
         } else item.append(listOf(sorted));
       });
       table.append(item);
