@@ -160,6 +160,22 @@ test('Sunday age composition uses the scope’s retained weeks and regular Sunda
   assert.equal(agePeriod(fields,ages,0,'sunday',period).bands[0].excludedChildren,null);
 });
 
+test('Sunday youth subset follows retained dates and group without changing the age totals', () => {
+  const weeks=series([10,20,30,40,50,60]);
+  const period=summarize(weeks,'sunday');
+  const dates=period.kept.map(w=>w.date).reverse();
+  const ages={roles:['青少年'],weeks:Object.fromEntries(weeks.map(({date,value})=>
+    [date,[[[value*2]],[[value]]]])),derongSunday:[{dates,visits:[16,9,0]}]};
+  const report=()=>agePeriod(['sunday'],ages,1,'sunday',period);
+  assert.deepEqual(report().bands[0],{value:35,display:35,frequency:70,derongVisits:9});
+  assert.equal(report().total,35);
+  ages.derongSunday[0].visits[1]=0;
+  assert.equal(report().bands[0].derongVisits,0);
+  dates[0]=weeks[0].date;
+  assert.equal(report().bands[0].derongVisits,null);
+  assert.equal(agePeriod(['prayer'],ages,1,'prayer',period).bands[0].derongVisits,undefined);
+});
+
 test('aggregate-only weeks supply group counts without inventing ages or filling missing dates', () => {
   const weeks=[{date:'2025-09-07',week:36,rows:[[0],[0]]},{date:'2025-09-14',week:37,rows:[[0],[0]]},
     {date:'2026-09-06',week:36,rows:[[40],[12]]},{date:'2026-09-13',week:37,rows:[[36],[11]]}];

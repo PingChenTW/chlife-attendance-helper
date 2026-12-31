@@ -272,11 +272,13 @@ function updateLink() {
 }
 async function start() {
   const release = new URL(import.meta.url).search;
-  [source,annual,ages,core,profiles,coreWeekly,rosters,districts] = await Promise.all(['weekly.json','annual-baptism.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json','districts.json'].map(async name => {
+  let derongSunday;
+  [source,annual,ages,core,profiles,coreWeekly,rosters,districts,derongSunday] = await Promise.all(['weekly.json','annual-baptism.json','ages.json','core.json','profiles.json','core-weekly.json','change-rosters.json','districts.json','derong-sunday.json'].map(async name => {
     const response=await fetch(name + release);
     if (!response.ok) throw new Error('report');
     return response.json();
   }));
+  ages.derongSunday=derongSunday;
   rosters.core=core.people.map(person=>({
     name:person.name,group:person.group,age:person.age,district:person.district,
     counts:person.counts.map(year=>year.reduce((n,v)=>n+v,0))

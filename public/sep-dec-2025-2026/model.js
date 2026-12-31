@@ -84,6 +84,13 @@ export function agePeriod(fields,ages,group,metric,period,aggregateOnly=false) {
     if (metric==='sunday' && role==='兒童') {
       band.excludedChildren=summarizeBand(age,'childrenSundaySeparate').value;
     }
+    if (metric==='sunday' && role==='青少年') {
+      const snapshot=ages.derongSunday?.find(({dates})=>
+        dates.length===period.count && period.kept.every(w=>dates.includes(w.date)));
+      const visits=snapshot?.visits[group];
+      band.derongVisits=band.frequency!==null && Number.isInteger(visits) && visits>=0 && visits<=band.frequency
+        ? visits : null;
+    }
     return band;
   });
   // Allocate whole tenths using integer remainders so the visible bars add to the card.
