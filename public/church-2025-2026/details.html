@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b44"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>新竹市召會｜出席週數與人員變化</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body><header><div class="wrap mast"><div><p>新竹市召會　／　2025–2026</p><h1>出席週數與人員變化</h1><p>兩年各 52 週，統計至 2026/12/27</p></div>
+<a class="download" href="mobile-report.xlsx?v=annual4" download="新竹市召會_年度統計.xlsx">下載年度 Excel ↓</a></div></header>
+<nav aria-label="報表章節"><div class="wrap"><a href="./">返回年度九項比較</a><a href="#overview">總覽</a><a href="#frequency">出席週數</a><a href="#people">人員變化</a><a href="#meetings">聚會趨勢</a><a href="#ages">年齡組成</a><a href="#meeting-reports">三期比較</a></div></nav>
+<main class="wrap"><p id="status" role="status">正在載入統計…</p><div id="report" hidden>
+<section id="overview">
+<div class="section-head"><h2>2026 出席總覽</h2><label>檢視範圍 <select id="scope"></select></label></div>
+<p>主日（含兒童）、一般小排、禱告的具名出席。不代表在冊總人數。</p>
+<div id="highlights" class="cards"></div></section>
+<section id="frequency"><div class="section-head"><h2>全年出席週數</h2><span class="scopeName"></span></div>
+<p>一週內參加主日、一般小排或禱告，無論幾項都算 1 週。每人每年只列入一個區間，五區間合計就是當年不重複出席人數。</p>
+<div class="box"><h3>點選人數查看該年度名單</h3><div id="bands"></div></div>
+<details class="methods"><summary>各聚會的具名人數與人次</summary><div id="visits"></div><p>同一人可參加多項聚會，各項人數不能直接相加。</p></details>
+<details class="methods"><summary>人數、人次、週數怎麼算？查看排除紀錄</summary>
+<p>例：同一週參加主日、小排和禱告，計 1 人、3 人次、1 週。跨週仍只算 1 人。同名跨組合併，同週同項只計一次。歸屬以兩年三項最後出席的大組及小區為準。</p>
+<p>具名福音朋友納入，缺少身分仍計入。下表是另列的原始出席筆數，無法辨識為多少不同的人，不納入具名統計。</p>
+<div id="excluded"></div></details></section>
+<section id="people"><div class="section-head"><h2>年度人員變化</h2><span class="scopeName"></span></div>
+<p id="denom"></p><div id="classes" class="classgrid"></div><p id="moved"></p>
+<details class="methods"><summary>七類如何判定？</summary>
+<p>只有 2026 出席：新增或恢復聚會。只有 2025 出席：依最後歸屬地的遷出標記，分為已遷出、今年未出席。</p>
+<p>兩年都有出席：三項合計增減達 10 人次，優先歸入聚會增加或減少。差距不到 10 人次，兩年各達 36 週且各涵蓋 10 個月為穩定聚會，其餘為持續聚會。</p>
+<p>這裡比較兩年變化，與上方單一年度的出席週數區間不同。遷出標記截至 2026/12/3，保留原出席紀錄。</p></details>
+<details class="box"><summary>各小區人數與增減</summary><div id="areaStats"></div></details>
+<details class="box" id="directory"><summary>查看分區名單（遮名）</summary>
+<div class="controls filters"><label>小區 <select id="area"></select></label><label>分類 <select id="kind"></select></label>
+<label>遷出狀態 <select id="transfer"><option value="">全部</option><option value="yes">僅看已標記遷出</option><option value="no">排除已標記遷出</option></select></label></div>
+<p id="listcount" class="muted" aria-live="polite"></p><div id="names"></div><button id="more" type="button">顯示更多</button></details></section>
+<section id="meetings"><div class="section-head"><h2>各項聚會分析</h2><span class="scopeName"></span></div>
+<p>正式週報 · 平均每週人數。保留高低週，與具名出席的範圍不同。</p><div id="cards" class="cards"></div>
+<article class="box"><div class="section-head"><h3 id="chartTitle"></h3><div class="controls"><label>聚會 <select id="meeting"></select></label><label>時間 <select id="period"><option value="month">逐月</option><option value="week">逐週</option></select></label></div></div>
+<div class="legend"><i></i>2025 <i></i>2026</div><div id="chart"></div><p id="chartnote" class="muted"></p><details><summary>查看圖表數字與增減率</summary><div id="series"></div></details></article>
+<div id="groups" class="box"><div class="section-head"><h3>八組週平均比較</h3><label>比較聚會 <select id="groupMeeting"></select></label></div>
+<p class="muted">點組名切換範圍。基數比＝2026 週平均 ÷ 該組 2026 基數。</p><div id="grouptable"></div></div></section>
+<section id="ages"><details><summary><span class="section-head"><span class="section-title">年齡與人員組成</span><span class="scopeName"></span></span></summary>
+<p>各年齡層的長條比較人數。括號為占當年已知出生年者的比例。</p><div class="box"><div id="ageStats"></div><div class="legend"><i></i>2025 <i></i>2026</div><div id="ageBars"></div></div>
+<p class="muted">原站年齡報表：2025 全年，2026 至 12/3，對象為當年至少兩週參加三項聚會之一的聖徒。實歲採統計年減出生年。生活階段請看三期比較。</p></details></section>
+<section id="meeting-reports"><h2>各聚會三期報表</h2><p>2025 全年、2026 上半年、2026 下半年。使用年度具名紀錄，分期名冊只補充身分。</p>
+<div class="controls"><a class="meeting-report" href="sunday/">主日三期比較</a><a id="smallGroupReport" href="small-groups/">小排三期比較</a><a class="meeting-report" href="prayer/">禱告三期比較</a></div></section>
+<footer>生命讀經採各年度《新竹市召會統計週報表》，2026/12/27 採「最新數據」。其餘週平均採原站正式週報。遮名相同不表示同一人。</footer>
+</div></main></body></html>

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 // A new entry must load a consistent set of modules, including nested imports.
-export async function versionPeriodReport(directory) {
+export async function versionPeriodReport(directory, entryName = 'index.html', assetPrefix = '') {
   const names = (await readdir(directory)).filter(name => /\.(js|css|json)$/.test(name)).sort();
   const hash = createHash('sha256');
   const assets = new Map();
@@ -19,8 +19,9 @@ export async function versionPeriodReport(directory) {
         assets.has(dependency) ? prefix + dependency + version + quote : match);
     if (source !== versioned) await writeFile(new URL(name, directory), versioned);
   }
-  const entry = new URL('index.html', directory);
+  const entry = new URL(entryName, directory);
   const html = await readFile(entry, 'utf8');
-  await writeFile(entry, html.replace(/\b(src|href)="([^"/]+\.(?:js|css))"/g,
-    (match, attr, name) => assets.has(name) ? attr + '="' + name + version + '"' : match));
+  await writeFile(entry, html.replace(/\b(src|href)="([^"]+\.(?:js|css))"/g,
+    (match, attr, path) => path.startsWith(assetPrefix) && assets.has(path.slice(assetPrefix.length))
+      ? attr + '="' + path + version + '"' : match));
 }

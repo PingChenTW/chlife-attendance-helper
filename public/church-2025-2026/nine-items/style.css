@@ -1,3 +1,87 @@
 @import url('../../sep-dec-2025-2026/style.css');
 
+.annual-header .intro { padding: clamp(1rem, 3vw, 2.1rem) 0; }
+.annual-header h1 { font-size: clamp(1.75rem, 4.6vw, 3.4rem); }
+.annual-dates { margin-top: .4rem; color: #dfebe2; }
+#profiles { margin-top: 1.35rem; }
+#profiles .section-heading { align-items: center; gap: .35rem .8rem; }
+.compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .4rem .75rem;
+  border: 1px solid #aab9ac;
+  border-radius: .45rem;
+  background: #fffefa;
+  cursor: pointer;
+}
+.compare-toggle:has(:checked) { background: #e2ece5; border-color: var(--new); }
+.compare-toggle input, .metric-action input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--new);
+}
+#overview-help { margin: .3rem 0 .65rem; }
+.annual-summary {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  overflow: clip;
+  background: #fffefa;
+}
+.annual-summary th, .annual-summary td { padding: .55rem clamp(.55rem, 2.4vw, 1.35rem); }
+.annual-summary thead th { background: #eaece4; white-space: nowrap; }
+.annual-summary tbody tr:last-child > * { border-bottom: 0; }
+.annual-summary .active-metric { background: #e7f0e9; }
+.annual-summary .active-metric th { box-shadow: inset 3px 0 var(--new); }
+.metric-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #14564b;
+  font-weight: 750;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.metric-button::after {
+  content: '';
+  display: inline-block;
+  width: .34em;
+  height: .34em;
+  margin: 0 .16em .16em .38em;
+  border: solid currentColor;
+  border-width: .11em .11em 0 0;
+  transform: rotate(45deg);
+}
+.metric-action { display: flex; align-items: center; gap: .35rem; min-height: 44px; }
+.metric-action label { display: flex; align-items: center; min-height: 44px; font-size: inherit; cursor: pointer; }
+.summary-unit { display: block; color: #485f54; font-size: .81rem; font-weight: 500; line-height: 1.35; }
+.summary-value { font-size: 1.12rem; white-space: nowrap; }
+.current-year { font-weight: 750; }
+.annual-summary .delta { display: grid; justify-items: end; gap: .12rem; }
+.annual-summary .delta b, .annual-summary .delta span { white-space: nowrap; }
+#selection-status { margin-top: .6rem; }
+#trend-title:focus { outline: none; }
+#trend-title:focus-visible { outline: 2px solid #ba8428; outline-offset: .25rem; }
+.annual-resources { padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #fffefa; }
+.annual-resources h3 { margin-top: .85rem; }
+.resource-links { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; }
+.resource-links a { display: inline-flex; min-height: 44px; align-items: center; text-underline-offset: .2em; }
 .frequency-band > summary { cursor: pointer; }
+
+@media (max-width: 570px) {
+  .annual-header .mast { padding-block: .65rem; }
+  .annual-header .intro { gap: .65rem; }
+  .annual-header .scope { grid-template-columns: max-content minmax(0,1fr); align-items: center; gap: .65rem; }
+  .annual-header .scope select { width: auto; }
+  .annual-dates { font-size: .88rem; }
+  .annual-summary th, .annual-summary td { padding: .32rem .42rem; }
+  .annual-summary thead th { padding-block: .58rem; }
+  .summary-value { font-size: .96rem; }
+  .summary-unit { font-size: .75rem; }
+  .metric-button,.metric-action { min-height: 40px; }
+}

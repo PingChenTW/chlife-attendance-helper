@@ -7,6 +7,7 @@ import {attendanceDetails} from './attendance.js';
 
 const byId = id => document.getElementById(id);
 const scope = byId('scope');
+const compareMode = byId('compare-mode');
 const inputs = new Map();
 const panels = new Map();
 const months = Array.from({length:12}, (_, i) => i + 1);
@@ -206,6 +207,7 @@ function renderPeople() {
   byId('change-panels').replaceChildren(...reports);
   const query=new URLSearchParams(location.search);
   query.set('group',scope.value);query.set('items',chosen.join(','));
+  if (compareMode.checked) query.set('compare','multi'); else query.delete('compare');
   if (filter.area) query.delete('peopleView'); else query.set('peopleView','role');
   if (filter.area&&String(filter.group)!==scope.value) query.set('rosterGroup',String(filter.group)); else query.delete('rosterGroup');
   if (filter.district) query.set('rosterDistrict',filter.district); else query.delete('rosterDistrict');
@@ -218,16 +220,32 @@ function render() {
   byId('overview').textContent=label+' · 九項總覽';
   byId('groups-title').textContent=group?label+' · 各項小區比較':'各項 · 八組比較';
   byId('comparison-link').textContent=group?'小區比較':'八組比較';
-  byId('selection-status').textContent=chosen.length?'已勾選 '+chosen.length+' 項':'請在總覽勾選項目以顯示比較。';
+  const selectedNames=profileItems.filter(([key])=>chosen.includes(key)).map(([,name])=>name);
+  byId('selection-status').textContent=selectedNames.length?'查看中：'+selectedNames.join('、'):'請勾選要比較的項目。';
+  byId('overview-help').textContent=compareMode.checked?
+    '勾選項目後，可往下查看比較。主日採完整 52 週。':'點項目查看明細。主日採完整 52 週。';
+  for (const link of document.querySelectorAll('[data-scope-link]')) {
+    const url=new URL(link.href);
+    if (group) url.searchParams.set('group',group); else url.searchParams.delete('group');
+    link.href=url.href;
+  }
   const groups=[], ages={};
   for (const [key,name] of profileItems) {
-    const {input,values,label}=inputs.get(key);
+    const {row,input,button,values,changeCell,label}=inputs.get(key);
     const result=getResults(group,key);
-    input.checked=chosen.includes(key);
-    values.replaceChildren(bars(result.values,key),delta(...result.values,key));
-    label.textContent=measure(key)+'（'+unit(key)+'）'+(digits(key)?' · '+result.pair[0].count+'／52 週':'');
-    panels.get(key).panel.hidden=!input.checked;
-    if (!input.checked) continue;
+    const selected=chosen.includes(key);
+    input.parentElement.hidden=!compareMode.checked;
+    button.hidden=compareMode.checked;
+    input.checked=selected;
+    button.setAttribute('aria-pressed',String(selected));
+    row.classList.toggle('active-metric',selected);
+    values.forEach((cell,i)=>{cell.textContent=format(result.values[i],digits(key));});
+    changeCell.replaceChildren(delta(...result.values,key));
+    const count=result.pair[0].count;
+    label.textContent=digits(key)?'週平均'+unit(key)+' · '+(count===52?'52':count+'／52')+' 週':
+      key==='core'?'全年達標 · 人':'年度合計 · 人';
+    panels.get(key).panel.hidden=!selected;
+    if (!selected) continue;
     showTrend(group,key,name,result);
     groups.push(groupPanel(group,key,name,result));
     ages[key]=ageDistribution(group,key,result);
@@ -239,17 +257,36 @@ function render() {
 }
 
 function addItem(key,name) {
-  const card=el('label',undefined,'card');
-  const input=el('input'), label=el('small',undefined,'card-unit');
-  input.type='checkbox';input.setAttribute('aria-label',name);
-  const title=el('span',undefined,'card-title'), values=el('span',undefined,'card-values');
-  title.append(el('strong',name),input);
-  card.append(title,label,values);
-  byId('cards').append(card);
-  inputs.set(key,{input,values,label});
+  const row=el('tr');
+  row.dataset.metric=key;
+  const item=el('th');
+  item.scope='row';
+  const action=el('div',undefined,'metric-action');
+  const input=el('input');
+  input.type='checkbox';
+  input.id='comparison-'+key;
+  const checkboxLabel=el('label',name);
+  checkboxLabel.htmlFor=input.id;
+  action.append(input,checkboxLabel);
+  const button=el('button',name,'metric-button');
+  button.type='button';
+  button.setAttribute('aria-controls','weekly-trend group-comparison age-distribution people-change');
+  const label=el('small',undefined,'summary-unit');
+  item.append(button,action,label);
+  const values=[el('td',undefined,'summary-value'),el('td',undefined,'summary-value current-year')];
+  const changeCell=el('td',undefined,'summary-change');
+  row.append(item,...values,changeCell);
+  byId('summary-rows').append(row);
+  inputs.set(key,{row,input,button,values,changeCell,label});
   input.addEventListener('change',()=>{
     chosen=profileItems.map(([id])=>id).filter(id=>inputs.get(id).input.checked);
     render();
+  });
+  button.addEventListener('click',()=>{
+    chosen=[key];
+    render();
+    byId('trend-title').focus({preventScroll:true});
+    byId('weekly-trend').scrollIntoView();
   });
   const panel=byId('trend-template').content.firstElementChild.cloneNode(true);
   panel.dataset.metric=key;panel.hidden=true;
@@ -259,7 +296,12 @@ function addItem(key,name) {
 }
 
 async function start() {
-  const response=await fetch('data.json'+new URL(import.meta.url).search);
+  if (['#frequency','#people','#directory','#meetings','#groups','#ages'].includes(location.hash)) {
+    location.replace('details.html'+location.search+location.hash);
+    return;
+  }
+  const moduleUrl=new URL(import.meta.url);
+  const response=await fetch(new URL('data.json'+moduleUrl.search,moduleUrl));
   if (!response.ok) throw new Error('annual dashboard data');
   data=await response.json();
   districts=districtCatalog(data.groups,[...Object.values(data.rosters),data.core.people]);
@@ -278,9 +320,16 @@ async function start() {
   if ([...byId('people-district').options].some(entry=>entry.value===parameters.get('rosterDistrict')))
     byId('people-district').value=parameters.get('rosterDistrict');
   const target=location.hash;
-  chosen=selectedItems(parameters.get('items'),target==='#core'?'core':'sunday');
+  const legacyMeeting={'small-groups':'smallGroup','life-study':'lifeStudy',prayer:'prayer'};
+  const fallback=target==='#core'?'core':legacyMeeting[parameters.get('meeting')] ?? 'sunday';
+  chosen=selectedItems(parameters.get('items'),fallback);
+  compareMode.checked=parameters.get('compare')==='multi'||chosen.length>1;
+  if (!compareMode.checked && !chosen.length) chosen=[fallback];
+  compareMode.addEventListener('change',()=>{
+    if (!compareMode.checked) chosen=[chosen[0] ?? 'sunday'];
+    render();
+  });
   for (const [key,name] of profileItems) addItem(key,name);
-  byId('coverage').textContent='2025、2026 各 52 週，至 2026/12/27。主日保留全部週次。受浸 2025 採全年，2026 至 12/27。各項總覽標示可配對週數。';
   scope.disabled=false;
   scope.addEventListener('change',()=>{rosterGroup.value=scope.value;updateDistricts();render();});
   rosterGroup.addEventListener('change',()=>{updateDistricts();renderPeople();});

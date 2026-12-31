@@ -44,12 +44,12 @@ test('the published four-meeting overview covers 52 weeks for all nine scopes', 
 test('the homepage keeps small groups in the three-period section and removes life-study links', async () => {
   const html=await readFile(new URL('../public/church-2025-2026/index.html',import.meta.url),'utf8');
   const nav=html.match(/<nav[^>]*>[\s\S]*?<\/nav>/);
-  const reports=html.match(/<section id="meeting-reports">[\s\S]*?<\/section>/);
+  const reports=html.match(/<section[^>]*\bid="meeting-reports"[^>]*>[\s\S]*?<\/section>/);
   assert(nav);
   assert(reports);
   assert.doesNotMatch(nav[0],/life-study|small-groups|生命讀經|小排三期比較/);
   assert.doesNotMatch(html,/life-study\/|生命讀經三期|reading-download/);
-  assert.match(reports[0],/href="small-groups\/">小排三期比較/);
+  assert.match(reports[0],/href="small-groups\/"[^>]*>小排三期比較/);
 });
 
 test('2026 life-study uses 52 weekly reports including the final December update', async () => {

@@ -20,9 +20,11 @@
 
 [新竹市召會 9–12 月人數統計](https://pingchentw.github.io/chlife-attendance-helper/sep-dec-2025-2026/)可比較 2025、2026 年全召會及八大組的八項週報數字。逐週折線可點選週次查看兩年的原始數字，主日以菱形標出當年全召會最高兩週及最低兩週。八個大組皆剔除當年相同的四週。
 
-[全年出席週數](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#frequency)分為 40–52、26–39、12–25、4–11、1–3 週。同週參加多項聚會只算一週，每人每年只列入一個區間。點選人數可查看該年度的遮名名單。
+年度比較入口為 [2025 與 2026 年度比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/)。首頁直接列出九項年度數字、差額與同期週數，點項目可看四區明細。延伸報表收錄出席週數、人員變化、三期比較與 Excel。
 
-主日、禱告、小排的分期報表與手機 Excel 入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期與年度人員分析都使用同一份具名出席紀錄，分期名冊只補身分。可切換平均每週人數、不重複人數與累計人次。生命讀經保留在[年度比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/?meeting=life-study)，不另提供三期專頁或下載。
+[全年出席週數](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/details.html#frequency)分為 40–52、26–39、12–25、4–11、1–3 週。同週參加多項聚會只算一週，每人每年只列入一個區間。點選人數可查看該年度的遮名名單。
+
+主日、禱告、小排的分期報表與手機 Excel 入口位於[各聚會三期報表](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/#meeting-reports)。三期與年度人員分析都使用同一份具名出席紀錄，分期名冊只補身分。可切換平均每週人數、不重複人數與累計人次。生命讀經保留在[年度比較](https://pingchentw.github.io/chlife-attendance-helper/church-2025-2026/?items=lifeStudy)，不另提供三期專頁或下載。
 
 2026-11-09 新增連線監測：手機先確認輔助服務，再載入小區與名單；錯誤顯示失敗階段與短查詢碼。公開統計新增初始化、連線失敗及限流次數；匿名診斷不包含姓名或出席，不自動重送點名。維護與限制見 [DIAGNOSTICS.md](DIAGNOSTICS.md)。這不能回補或證明 11/8 的唯一故障原因。
 
