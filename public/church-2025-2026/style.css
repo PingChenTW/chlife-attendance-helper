@@ -8,9 +8,11 @@ section{margin:2rem 0}.section-head{margin-bottom:.7rem}
 .box+.box,details,details[open]>summary{margin-top:.8rem}
 summary{padding:.6rem 0}select,button{min-height:44px;max-width:100%}
 button{cursor:pointer}.track{display:block;height:.45rem}
-#bands td{width:25%}#bands td:nth-child(3) .bar{background:var(--new)}
+#highlights{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bands td:first-child{white-space:nowrap;font-weight:650}#bands td:nth-child(3) .bar{background:var(--new)}
+#bands td:nth-child(2),#bands td:nth-child(3){width:28%}
 #bands tr:last-child,#grouptable tbody tr:first-child{font-weight:700;background:#e6f1eb}
-#visits,#yearStats,#grouptable,#areaStats,#series,.person{overflow-x:auto}
+#visits,#bands,#grouptable,#areaStats,#series,.person{overflow-x:auto}
 th,td{font-size:.95rem}td:not(:first-child){white-space:nowrap}
 #areaStats td:first-child,#grouptable td:first-child{white-space:nowrap}
 #meeting-reports a{color:white;background:var(--ink);padding:.75rem 1rem;border-radius:.5rem;text-decoration:none;font-weight:650}
@@ -19,6 +21,8 @@ th,td{font-size:.95rem}td:not(:first-child){white-space:nowrap}
  nav .wrap{grid-template-columns:repeat(3,1fr)}nav a{font-size:1rem}
  .card strong{font-size:1.45rem}.card .up,.card .down{font-size:.86rem}
  .classgrid button{padding:.65rem .45rem}.classgrid strong{font-size:1.18rem}
+ #highlights{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #highlights .card:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.15rem .6rem}
  #meeting-reports a{width:100%}.controls label{max-width:100%;flex-wrap:wrap}
  .filters label{width:100%;justify-content:space-between}.filters select{width:75%}
 }

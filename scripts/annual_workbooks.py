@@ -66,7 +66,7 @@ def summary(ws, rows, meta):
         compare(name+"人次", [sum(p[4+y][j] for p in rows) for y in range(2)])
     top = 52
     for label, low in meta["frequency"]:
-        compare(f"{label} {low}–{top} 週", [sum(low<=p[6][y]<=top for p in rows) for y in range(2)])
+        compare(f"全年出席 {label}", [sum(low<=p[6][y]<=top for p in rows) for y in range(2)])
         top = low-1
     line(ws, ["年度變化", "人數", "占比 %"], True)
     kinds = Counter(p[3] for p in rows)
@@ -141,6 +141,7 @@ def annual(meta, groups):
     for text in [
         "年度具名統計｜2025、2026 各 52 週，至 2026/12/27",
         "主日（含兒童）、一般小排、禱告。同人同週三項計 1 人、3 人次、1 週。",
+        "每人每年只計入一個出席週數區間，五區間人數合計為當年不重複出席人數。",
         "同名跨組合併，依兩年最後出席地；具名福音朋友納入，代稱另列。",
         "只在今年出席為新增或恢復；只在去年出席為今年未出席或已遷出。",
         "遷出採最後歸屬地截至 2026/12/3 的標記。今年仍有出席者保留出席分類。",

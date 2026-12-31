@@ -106,6 +106,17 @@ test('the annual people analysis and participation reports include the closed De
   }
 });
 
+test('each published week range counts exactly its inclusive endpoints and excludes inactive years', async () => {
+  const {frequency}=JSON.parse(await readFile(new URL('../public/church-2025-2026/people.json',import.meta.url)));
+  const rows=Array.from({length:53},(_,weeks)=>[1,'','',0,[weeks,0,0],[0,0,0],[weeks,0]]);
+  const stats=annualStats(rows,0,frequency);
+  assert.deepEqual(frequency.map(([label],i)=>[label,stats.bands[i]]),[
+    ['40–52 週',13],['26–39 週',14],['12–25 週',14],['4–11 週',8],['1–3 週',3]
+  ]);
+  assert.equal(sum(stats.bands),52);
+  assert.equal(sum(annualStats(rows,1,frequency).bands),0);
+});
+
 test('annual directory contains masked names, one scope and one change class per person', async ()=>{
   const d=JSON.parse(await readFile(new URL('../public/church-2025-2026/people.json',import.meta.url)));
   for(const [g,,name,k,before,after,weeks,months,note] of d.people){

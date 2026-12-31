@@ -22,7 +22,7 @@
 
 9–12 月同期專頁在 `public/sep-dec-2025-2026/`，只有靜態週報彙總。2026/12/28 核對至 W52，兩年均有 17 週。受浸圖表與年度分齡、分區讀取 annual-baptism.json，逐週核回原站年度名冊。發布此頁依 GitHub Pages 流程。
 
-2025–2026 年度專頁分出席總覽、聚會頻率、年度變化、正式週報、年齡組成及三期比較。`sunday/`、`small-groups/`、`prayer/` 共用 `participation.js`，以同一份年度具名出席按週切分，提供平均每週人數、各期不重複人數、累計人次。生命讀經只在正式週報，年度比較可用 `?meeting=life-study` 開啟。
+2025–2026 年度專頁分出席總覽、全年出席週數、年度變化、正式週報、年齡組成及三期比較。`#frequency` 的五個互斥週數區間與遮名篩選、年度 Excel 共用 `people.json` 的 `frequency`，與兩年變化七類分開。`sunday/`、`small-groups/`、`prayer/` 共用 `participation.js`，以同一份年度具名出席按週切分，提供平均每週人數、各期不重複人數、累計人次。生命讀經只在正式週報，年度比較可用 `?meeting=life-study` 開啟。
 
 第六大組 2025 與 2026 年 1–11 月的獨立報告位於 `public/group6-2025-2026/`。它使用靜態統計與遮名資料，隨 GitHub Pages 發布。
 

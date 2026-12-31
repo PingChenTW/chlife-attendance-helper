@@ -5,28 +5,27 @@
 <title>新竹市召會｜2025–2026 聚會統計</title>
 <link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body><header><div class="wrap mast"><div><p>新竹市召會　／　2025–2026</p><h1>聚會統計</h1><p>兩年各 52 週，統計至 2026/12/27</p></div>
-<a class="download" href="mobile-report.xlsx?v=annual3" download="新竹市召會_年度統計.xlsx">下載年度 Excel ↓</a></div></header>
-<nav aria-label="報表章節"><div class="wrap"><a href="#overview">總覽</a><a href="#frequency">聚會頻率</a><a href="#people">人員變化</a><a href="#meetings">聚會趨勢</a><a href="#ages">年齡組成</a><a href="#meeting-reports">三期比較</a></div></nav>
+<a class="download" href="mobile-report.xlsx?v=annual4" download="新竹市召會_年度統計.xlsx">下載年度 Excel ↓</a></div></header>
+<nav aria-label="報表章節"><div class="wrap"><a href="#overview">總覽</a><a href="#frequency">出席週數</a><a href="#people">人員變化</a><a href="#meetings">聚會趨勢</a><a href="#ages">年齡組成</a><a href="#meeting-reports">三期比較</a></div></nav>
 <main class="wrap"><p id="status" role="status">正在載入統計…</p><div id="report" hidden>
 <section id="overview">
 <div class="section-head"><h2>2026 出席總覽</h2><label>檢視範圍 <select id="scope"></select></label></div>
 <p>主日（含兒童）、一般小排、禱告的具名出席。不代表在冊總人數。</p>
-<div id="highlights" class="cards"></div>
-<div class="box"><h3>兩年出席比較</h3><div id="yearStats"></div>
-<details><summary>各聚會的具名人數與人次</summary><div id="visits"></div><p>同一人可參加多項聚會，各項人數不能直接相加。</p></details></div>
+<div id="highlights" class="cards"></div></section>
+<section id="frequency"><div class="section-head"><h2>全年出席週數</h2><span class="scopeName"></span></div>
+<p>一週內參加主日、一般小排或禱告，無論幾項都算 1 週。每人每年只列入一個區間，五區間合計就是當年不重複出席人數。</p>
+<div class="box"><h3>點選人數查看該年度名單</h3><div id="bands"></div></div>
+<details class="methods"><summary>各聚會的具名人數與人次</summary><div id="visits"></div><p>同一人可參加多項聚會，各項人數不能直接相加。</p></details>
 <details class="methods"><summary>人數、人次、週數怎麼算？查看排除紀錄</summary>
 <p>例：同一週參加主日、小排和禱告，計 1 人、3 人次、1 週。跨週仍只算 1 人。同名跨組合併，同週同項只計一次。歸屬以兩年三項最後出席的大組及小區為準。</p>
 <p>具名福音朋友納入，缺少身分仍計入。下表是另列的原始出席筆數，無法辨識為多少不同的人，不納入具名統計。</p>
 <div id="excluded"></div></details></section>
-<section id="frequency"><div class="section-head"><h2>聚會人員結構</h2><span class="scopeName"></span></div>
-<p>每年按出席週數分五類，每人只計一類。點選數字可查看該年度名單。</p>
-<div class="box" id="bands"></div></section>
 <section id="people"><div class="section-head"><h2>年度人員變化</h2><span class="scopeName"></span></div>
 <p id="denom"></p><div id="classes" class="classgrid"></div><p id="moved"></p>
 <details class="methods"><summary>七類如何判定？</summary>
 <p>只有 2026 出席：新增或恢復聚會。只有 2025 出席：依最後歸屬地的遷出標記，分為已遷出、今年未出席。</p>
 <p>兩年都有出席：三項合計增減達 10 人次，優先歸入聚會增加或減少。差距不到 10 人次，兩年各達 36 週且各涵蓋 10 個月為穩定聚會，其餘為持續聚會。</p>
-<p>這裡比較兩年變化，與上方單一年度的聚會頻率不同。遷出標記截至 2026/12/3，保留原出席紀錄。</p></details>
+<p>這裡比較兩年變化，與上方單一年度的出席週數區間不同。遷出標記截至 2026/12/3，保留原出席紀錄。</p></details>
 <details class="box"><summary>各小區人數與增減</summary><div id="areaStats"></div></details>
 <details class="box" id="directory"><summary>查看分區名單（遮名）</summary>
 <div class="controls filters"><label>小區 <select id="area"></select></label><label>分類 <select id="kind"></select></label>

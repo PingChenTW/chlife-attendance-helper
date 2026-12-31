@@ -21,7 +21,7 @@ try{
  el('meeting').value=el('groupMeeting').value=meeting;
  const band=weeks=>ind.frequency.findIndex(([,min])=>weeks>=min);
  const choices=[['全部人員','all'],...namesOpts(ind.categories),...[0,1].flatMap(y=>
-   ind.frequency.map(([label],i)=>[`${2025+y} ${label}`,`f${y}${i}`]))];
+   ind.frequency.map(([label],i)=>[`${2025+y} 年出席 ${label}`,`f${y}${i}`]))];
  opts(el('kind'),choices);
  function updateMeetingLinks(){
    const page=new URL(location.href);
@@ -106,30 +106,25 @@ try{
  }
  function totals(pp){
   const stats=[0,1].map(y=>annualStats(pp,y,ind.frequency));
-  const metrics=[['出席人數','人',s=>s.people],['累計出席','人次',s=>s.visits],
-   ['規律聚會','人',s=>s.bands[0]],['至少 26 週','人',s=>s.bands[0]+s.bands[1]],['平均每人出席','次',s=>s.mean]];
-  el('highlights').innerHTML=metrics.slice(0,4).map(([label,unit,get])=>{
-   const [a,b]=stats.map(get);
-   return `<article class="card"><b>${label}</b><div><strong>${nf(b)}</strong> ${unit}</div>
-    <small class="${change(a,b)}">較去年 ${sign(b-a)} ${unit}</small></article>`;
+  const metrics=[['不重複出席人數','人','people'],['累計出席人次','人次','visits'],['平均每人出席','次','mean',1]];
+  el('highlights').innerHTML=metrics.map(([label,unit,key,d=0])=>{
+   const [a,b]=stats.map(s=>s[key]);
+   return `<article class="card"><b>${label}</b><div><strong>${nf(b,d)}</strong> ${unit}</div>
+    <small>2025：${nf(a,d)} ${unit}</small>
+    <small class="${change(a,b)}">較去年 ${a===null||b===null?'—':sign(b-a,d)} ${unit}</small></article>`;
   }).join('');
-  el('yearStats').innerHTML=table(['指標','2025','2026','增減'],metrics.map(([label,unit,get],i)=>{
-   const [a,b]=stats.map(get),d=i===4?1:0;
-   return [`${label}（${unit}）`,nf(a,d),nf(b,d),a===null||b===null?'—':sign(b-a,d)];
-  }));
   el('visits').innerHTML=table(['聚會','2025 人','2026 人','2025 人次','2026 人次'],personalMeetings.map((m,j)=>{
    const visits=[4,5].map(i=>pp.map(p=>p[i][j]));
    return [m,...visits.map(v=>nf(v.filter(Boolean).length)),...visits.map(v=>nf(sum(v)))];
   }));
   el('excluded').innerHTML=table(['排除紀錄（筆）','2025','2026 上','2026 下'],
    ['訪客／福友等代稱','泛稱、編號或待核'].map((label,i)=>[label,...ind.excluded.map(p=>nf(p[scope][i]))]));
-  const bands=ind.frequency.map(([label,min],i)=>{
-   const top=i?ind.frequency[i-1][1]-1:52;
+  const bands=ind.frequency.map(([label],i)=>{
    const counts=stats.map(s=>s.bands[i]);
-   return [`${label}<br><small>${min}–${top} 週</small>`,...counts.map((n,y)=>
-    `<button class="link" data-kind="f${y}${i}">${nf(n)} 人</button><span class="track"><i class="bar" style="width:${100*n/(stats[y].people||1)}%"></i></span>`),sign(counts[1]-counts[0])];
+   return [label,...counts.map((n,y)=>
+    `<button class="link" data-kind="f${y}${i}" aria-label="${2025+y} 年出席 ${label}，${nf(n)} 人">${nf(n)} 人</button><span class="track"><i class="bar" style="width:${100*n/(stats[y].people||1)}%"></i></span>`),sign(counts[1]-counts[0])];
   });
-  el('bands').innerHTML=table(['頻率','2025','2026','增減'],[...bands,['合計',...stats.map(s=>nf(s.people)),sign(stats[1].people-stats[0].people)]]);
+  el('bands').innerHTML=table(['出席週數','2025','2026','增減'],[...bands,['合計',...stats.map(s=>nf(s.people)+' 人'),sign(stats[1].people-stats[0].people)]]);
  }
  function overview(){
   el('smallGroupReport').href=scope?'small-groups/group-'+scope+'.html':'small-groups/';
