@@ -156,7 +156,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     (metric==='home'?' 出訪、受訪分別計次，同一人只列一筆。':''),'hint'));
   if (!reading&&!isCore&&!baptism) {
     const rules=element('details',undefined,'flow-rule');
-    rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。兩年皆有出席且相差 0–2 次者，依兩年中較少一年的出席次數分層。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
+    rules.append(element('summary','查看分類標準'),element('p','2025 零次、2026 有出席列新增或恢復。2025 有出席、2026 零次列今年無出席。新增或恢復按 2026 出席次數分層。增加、相近、減少按兩年中較少一年的出席次數分層。兩年採最後歸屬的大組、小區及最近出席身分。','hint'));
     panel.append(rules);
   }
   const unitLabel=element('div',undefined,'flow-line flow-head');
@@ -188,11 +188,11 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     }
     return list;
   }
-  function renderFrequency(item,people,a,b) {
+  function renderFrequency(item,people,a,b,id) {
     const ranges=[[1,3],[4,7],[8,10],[11,14],[15,metric==='home'?Infinity:17]];
     const buckets=ranges.map(([low,high])=>{
       const members=people.filter(p=>{
-        const minimum=Math.min(...p.counts);
+        const minimum=id==='new' ? p.counts[1] : Math.min(...p.counts);
         return minimum>=low && minimum<=high;
       });
       const visits=[0,1].map(i=>members.reduce((sum,p)=>sum+p.visits[i],0));
@@ -201,7 +201,16 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     });
     const averages=[a,b].map((target,i)=>allocate(buckets,i,divisor,target));
     const box=element('div',undefined,'frequency-breakdown');
-    box.append(element('p','按兩年中較少一年的出席次數分層。例如 10 次變 12 次，列入 8–10 次。','frequency-help'));
+    const explanation={
+      new:'2025 年為 0 次，按 2026 年出席次數分層。例如 0 次變 12 次，列入 11–14 次。',
+      more:'按較少的 2025 年出席次數分層。例如 2 次變 15 次，列入 1–3 次。',
+      same:'按兩年中較少一年的出席次數分層。例如 10 次變 12 次，列入 8–10 次。',
+      less:'按較少的 2026 年出席次數分層。例如 15 次變 2 次，列入 1–3 次。'
+    };
+    box.append(element('p',explanation[id],'frequency-help'));
+    if ((id==='more'||id==='less') && metric!=='home') {
+      box.append(element('p','每年最多 17 次，增減至少 3 次，因此較少的一年最多 14 次。','frequency-help'));
+    }
     const header=element('div',undefined,'flow-line frequency-columns');
     for(const label of ['出席次數','2025','2026','增減'])header.append(element('span',label));
     box.append(header);
@@ -250,7 +259,7 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
     const columns=[0,1].map(i=>weekly?allocate(rows,i,divisor,targets[i]):rows.map(row=>row.visits[i]));
     for (const [j,row] of rows.entries()){
       const {id,label,color,people}=row;
-      const item=detailRow(label,'flow-band',root && id==='same' && !isCore && people.length>0);
+      const item=detailRow(label,'flow-band',root && id==='new' && bands===attendanceBands && people.length>0);
       item.dataset.band=id;
       const line=item.firstChild;
       line.firstChild.classList.add(color);
@@ -273,8 +282,8 @@ export function createChangePanel(metric,name,people,groups,roles,openGroups,gro
         }
         item.append(element('p',label+'（'+format(people.length)+' 人）','flow-count'));
         const sorted=people.slice().sort((x,y)=>Math.abs(y.counts[1]-y.counts[0])-Math.abs(x.counts[1]-x.counts[0])||y.counts[1]-x.counts[1]);
-        if (id==='same'&&!isCore) {
-          renderFrequency(item,sorted,a,b);
+        if (bands===attendanceBands && id!=='gone') {
+          renderFrequency(item,sorted,a,b,id);
         } else item.append(listOf(sorted));
       });
       table.append(item);

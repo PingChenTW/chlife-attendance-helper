@@ -245,7 +245,7 @@ summary.flow-line:hover{background:#edf4ec}
 .change-roster .person-years b{font-weight:600;color:#345953}
 .change-roster .included{color:var(--muted)}
 .change-roster li>.uncounted{margin:.2rem 0;color:#7d5327}
-.flow-band[data-band="same"]{scroll-margin-top:1rem}
+.flow-band{scroll-margin-top:1rem}
 @media(max-width:540px) {
  .frequency-breakdown .flow-line{font-size:clamp(.82rem,3.7vw,1rem);padding-inline:.32rem}
  .frequency-breakdown .frequency-columns{font-size:.8rem}
